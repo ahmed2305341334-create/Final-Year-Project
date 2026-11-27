@@ -1,11 +1,11 @@
 export const DIFFICULTY_LEVELS = [
-  { level: 'Easy', icon: '🟢', desc: 'Basic fundamentals', color: 'text-emerald-400' },
-  { level: 'Medium', icon: '🟡', desc: 'Intermediate level', color: 'text-amber-400' },
-  { level: 'Hard', icon: '🔴', desc: 'Advanced & tricky', color: 'text-red-400' },
+  { level: 'Easy', icon: 'Level 1', desc: 'Core definitions and basic recall', color: 'text-emerald-700' },
+  { level: 'Medium', icon: 'Level 2', desc: 'Standard course problems', color: 'text-amber-700' },
+  { level: 'Hard', icon: 'Level 3', desc: 'Applied multi-step analysis', color: 'text-red-700' },
 ];
 
 export const DIFFICULTY_COLORS = {
-  Easy: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
-  Medium: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
-  Hard: 'bg-red-500/20 text-red-300 border-red-500/30',
+  Easy: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+  Medium: 'bg-amber-50 text-amber-800 border-amber-200',
+  Hard: 'bg-red-50 text-red-800 border-red-200',
 };

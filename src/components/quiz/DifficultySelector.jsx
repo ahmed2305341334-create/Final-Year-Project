@@ -1,46 +1,39 @@
-import { DIFFICULTY_LEVELS } from '@/constants/difficultyLevels';
+import { DIFFICULTY_LEVELS } from '@/constants/difficultyLevels'
 
 export default function DifficultySelector({ difficulty, onSelect }) {
-  const getColors = (level, isSelected) => {
-    if (level === 'Easy') {
-      return isSelected 
-        ? 'border-emerald-500 bg-emerald-50/80 text-emerald-950 ring-2 ring-emerald-500/20' 
-        : 'border-slate-200 hover:border-emerald-200 text-slate-700 hover:bg-emerald-50/30';
-    }
-    if (level === 'Medium') {
-      return isSelected 
-        ? 'border-amber-500 bg-amber-50/80 text-amber-950 ring-2 ring-amber-500/20' 
-        : 'border-slate-200 hover:border-amber-200 text-slate-700 hover:bg-amber-50/30';
-    }
-    return isSelected 
-      ? 'border-rose-500 bg-rose-50/80 text-rose-950 ring-2 ring-rose-500/20' 
-      : 'border-slate-200 hover:border-rose-200 text-slate-700 hover:bg-rose-50/30';
-  };
-
   return (
-    <div className="card mb-5 fade-in border border-slate-200 shadow-xs">
-      <div className="flex items-center gap-2 mb-1">
-        <span className="w-6 h-6 rounded-full bg-amber-100 text-amber-700 text-xs font-bold flex items-center justify-center">3</span>
+    <div className="card mb-5 border border-slate-200 bg-white">
+      <div className="flex items-center gap-2.5 mb-1">
+        <span className="w-6 h-6 rounded-md bg-[#0f172a] text-white text-xs font-bold flex items-center justify-center">
+          3
+        </span>
         <h2 className="text-base font-bold text-slate-900">Select Difficulty</h2>
       </div>
-      <p className="text-slate-500 text-xs mb-4 ml-8">Choose your challenge level</p>
+      <p className="text-slate-600 text-xs mb-4 ml-8">Choose the question complexity level</p>
 
-      <div className="grid grid-cols-3 gap-3">
-        {DIFFICULTY_LEVELS.map((d) => {
-          const isSelected = difficulty === d.level;
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        {DIFFICULTY_LEVELS.map(d => {
+          const isSelected = difficulty === d.level
           return (
             <button
               key={d.level}
+              type="button"
               onClick={() => onSelect(d.level)}
-              className={`p-4 rounded-xl text-center border-2 transition-all bg-white ${getColors(d.level, isSelected)}`}
+              className={`p-3.5 rounded-lg text-left border transition-colors duration-150 ${
+                isSelected
+                  ? 'border-[#2563eb] bg-blue-50/70 text-slate-900'
+                  : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
+              }`}
             >
-              <div className="text-2xl mb-1">{d.icon}</div>
-              <div className="font-bold text-sm text-slate-900">{d.level}</div>
-              <div className="text-[11px] text-slate-500 mt-0.5">{d.desc}</div>
+              <div className="flex items-center justify-between mb-1">
+                <span className="font-bold text-sm text-slate-900">{d.level}</span>
+                <span className="text-[11px] font-medium text-blue-600">{d.icon}</span>
+              </div>
+              <div className="text-xs text-slate-600">{d.desc}</div>
             </button>
-          );
+          )
         })}
       </div>
     </div>
-  );
+  )
 }

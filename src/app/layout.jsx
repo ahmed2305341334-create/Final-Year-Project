@@ -3,8 +3,8 @@ import { AuthProvider } from '@/context/AuthContext'
 import ChatbotWrapper from '@/components/ChatbotWrapper'
 
 export const metadata = {
-  title: 'AI Learning Companion — Adaptive Quiz & Classroom Platform',
-  description: 'AI-powered adaptive learning platform with self-practice quizzes, classroom management, weak area detection, and personalized learning roadmaps.',
+  title: 'Adaptive Learning Companion | Online Courses, Practice Tests & Study Plans',
+  description: 'Structured course quizzes, topic practice exams, teacher classrooms, and guided study roadmaps for university and high-school learners.',
 }
 
 export default function RootLayout({ children }) {

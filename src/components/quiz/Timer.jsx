@@ -1,21 +1,21 @@
-import { formatTime } from '@/lib/utils';
+import { formatTime } from '@/lib/utils'
 
 export default function Timer({ timeLeft }) {
-  const isUrgent = timeLeft < 120; // less than 2 mins
-  const isWarning = timeLeft < 300; // less than 5 mins
+  const isUrgent = timeLeft < 120
+  const isWarning = timeLeft < 300
 
   return (
     <div
-      className={`flex items-center gap-2 px-3.5 py-1.5 rounded-full font-mono text-sm font-bold border transition-colors shadow-xs ${
+      className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-md font-mono text-xs font-semibold border ${
         isUrgent
-          ? 'bg-rose-50 text-rose-700 border-rose-200 animate-pulse'
+          ? 'bg-red-50 text-red-700 border-red-200'
           : isWarning
-          ? 'bg-amber-50 text-amber-700 border-amber-200'
-          : 'bg-indigo-50 text-indigo-700 border-indigo-200/80'
+          ? 'bg-amber-50 text-amber-800 border-amber-200'
+          : 'bg-slate-100 text-slate-800 border-slate-200'
       }`}
     >
-      <span className="text-base">{isUrgent ? '⚡' : '⏱️'}</span>
+      <span className="text-[11px] uppercase font-sans font-medium text-slate-500">Time</span>
       <span>{formatTime(timeLeft)}</span>
     </div>
-  );
+  )
 }

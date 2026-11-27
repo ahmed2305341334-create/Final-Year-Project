@@ -67,12 +67,12 @@ function StudentCourseRoadmapDetailContent() {
 
       setToast(
         targetCompleted
-          ? `✅ "${step.title}" marked as completed!`
-          : `↩️ "${step.title}" marked as pending.`
+          ? `"${step.title}" marked as completed.`
+          : `"${step.title}" marked as pending.`
       )
       setTimeout(() => setToast(''), 3500)
     } catch (err) {
-      setError(err.message || 'Failed to update step completion status.')
+      setError(err.message || 'Failed to update lesson completion status.')
     } finally {
       setTogglingStepId(null)
     }
@@ -81,44 +81,43 @@ function StudentCourseRoadmapDetailContent() {
   return (
     <div className="page-container min-h-screen">
       <Navbar />
-      <div className="max-w-5xl mx-auto px-4 py-8">
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
         {error && (
-          <div className="bg-rose-50 border border-rose-200 text-rose-700 rounded-xl p-3.5 mb-5 text-xs font-bold flex items-center justify-between fade-in">
-            <span>⚠️ {error}</span>
-            <button onClick={() => setError('')} className="ml-3">
-              ✕
+          <div className="bg-red-50 border border-red-200 text-red-700 rounded-md p-3.5 mb-5 text-xs font-medium flex items-center justify-between">
+            <span>{error}</span>
+            <button type="button" onClick={() => setError('')} className="ml-3 font-bold">
+              Close
             </button>
           </div>
         )}
 
         {toast && (
-          <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl p-3.5 mb-5 text-xs font-bold flex items-center justify-between fade-in">
+          <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-md p-3.5 mb-5 text-xs font-medium flex items-center justify-between">
             <span>{toast}</span>
-            <button onClick={() => setToast('')} className="ml-3">
-              ✕
+            <button type="button" onClick={() => setToast('')} className="ml-3 font-bold">
+              Close
             </button>
           </div>
         )}
 
         {loading ? (
-          <div className="card bg-white border border-slate-200 p-20 text-center">
-            <div className="w-10 h-10 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin mx-auto mb-3" />
-            <p className="text-slate-400 text-xs">Loading course roadmap & your progress...</p>
+          <div className="card bg-white border border-slate-200 p-16 text-center">
+            <div className="w-8 h-8 border-2 border-slate-200 border-t-[#2563eb] rounded-full animate-spin mx-auto mb-3" />
+            <p className="text-slate-500 text-xs">Loading course curriculum and progress...</p>
           </div>
         ) : !roadmap ? (
-          <div className="card bg-white border border-slate-200 p-16 text-center max-w-lg mx-auto">
-            <p className="text-4xl mb-3">🔒</p>
-            <h2 className="text-lg font-extrabold text-slate-900 mb-1">
+          <div className="card bg-white border border-slate-200 p-12 text-center max-w-lg mx-auto">
+            <h2 className="text-lg font-bold text-slate-900 mb-1">
               Roadmap Unavailable
             </h2>
-            <p className="text-xs text-slate-500 mb-5">
+            <p className="text-xs text-slate-600 mb-5">
               This course roadmap does not exist or has not been published by the instructor yet.
             </p>
             <Link
               href="/student/course-roadmaps"
-              className="btn-primary text-xs px-6 py-2.5 font-bold"
+              className="btn-primary text-xs px-5 py-2.5"
             >
-              ← Back to Course Learning Roadmaps
+              Back to Course Roadmaps
             </Link>
           </div>
         ) : (
@@ -129,7 +128,7 @@ function StudentCourseRoadmapDetailContent() {
             togglingStepId={togglingStepId}
           />
         )}
-      </div>
+      </main>
     </div>
   )
 }

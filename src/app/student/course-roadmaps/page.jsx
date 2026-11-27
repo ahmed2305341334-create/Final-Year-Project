@@ -16,7 +16,6 @@ function StudentCourseRoadmapsHubContent() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
-  // Search & Course Filter
   const [search, setSearch] = useState('')
   const [courseFilter, setCourseFilter] = useState('All')
 
@@ -60,174 +59,171 @@ function StudentCourseRoadmapsHubContent() {
   return (
     <div className="page-container min-h-screen">
       <Navbar />
-      <div className="max-w-5xl mx-auto px-4 py-8">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 fade-in">
-          <div>
-            <div className="flex items-center gap-2 mb-1">
-              <span className="text-xs font-bold uppercase tracking-widest text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full border border-indigo-100">
-                Instructor-Guided Learning Paths
-              </span>
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+        <div className="welcome-banner mb-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-blue-300 mb-1">
+                Instructor Curriculum
+              </p>
+              <h1 className="text-2xl font-bold text-white">
+                Course Learning Roadmaps
+              </h1>
+              <p className="text-slate-300 text-xs sm:text-sm mt-1">
+                Follow ordered course lessons with embedded video tutorials and track your completion progress.
+              </p>
             </div>
-            <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">
-              🧭 Course Learning Roadmaps
-            </h1>
-            <p className="text-slate-500 text-xs sm:text-sm mt-0.5">
-              Follow structured step-by-step course lessons with embedded video tutorials and track your completion progress
-            </p>
-          </div>
 
-          <Link
-            href="/student/roadmaps"
-            className="btn-secondary text-xs sm:text-sm px-4 py-2.5 font-bold shrink-0 self-start sm:self-center"
-          >
-            🗺️ AI-Personalized Roadmaps →
-          </Link>
+            <Link
+              href="/student/roadmaps"
+              className="px-4 py-2.5 rounded-lg text-xs font-semibold text-white bg-slate-800 hover:bg-slate-700 border border-slate-700 transition-colors shrink-0 self-start sm:self-center"
+            >
+              Open Personalized Study Plans
+            </Link>
+          </div>
         </div>
 
-        {/* Summary Stats */}
         {roadmaps.length > 0 && (
-          <div className="grid grid-cols-3 gap-3.5 mb-6 stagger">
+          <div className="grid grid-cols-3 gap-4 mb-6">
             <div className="stat-card">
-              <p className="text-2xl sm:text-3xl font-extrabold text-indigo-600">
-                {roadmaps.length}
-              </p>
-              <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mt-0.5">
-                Available Roadmaps
-              </p>
+              <p className="text-xs font-medium text-slate-500">Published Roadmaps</p>
+              <p className="text-2xl font-bold text-slate-900 mt-1">{roadmaps.length}</p>
             </div>
             <div className="stat-card">
-              <p className="text-2xl sm:text-3xl font-extrabold text-amber-600">
-                {inProgressCount}
-              </p>
-              <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mt-0.5">
-                In Progress
-              </p>
+              <p className="text-xs font-medium text-slate-500">In Progress</p>
+              <p className="text-2xl font-bold text-blue-600 mt-1">{inProgressCount}</p>
             </div>
             <div className="stat-card">
-              <p className="text-2xl sm:text-3xl font-extrabold text-emerald-600">
-                {completedRoadmapsCount}
-              </p>
-              <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mt-0.5">
-                Completed (100%)
-              </p>
+              <p className="text-xs font-medium text-slate-500">Completed (100%)</p>
+              <p className="text-2xl font-bold text-emerald-700 mt-1">{completedRoadmapsCount}</p>
             </div>
           </div>
         )}
 
         {error && (
-          <div className="bg-rose-50 border border-rose-200 text-rose-700 rounded-xl p-3.5 mb-5 text-xs font-bold">
-            ⚠️ {error}
+          <div className="bg-red-50 border border-red-200 text-red-700 rounded-lg p-3.5 mb-5 text-xs font-medium">
+            {error}
           </div>
         )}
 
-        {/* Search & Course Filter */}
-        <div className="card bg-white border border-slate-200 p-4 sm:p-5 rounded-2xl shadow-xs mb-6 flex flex-col sm:flex-row gap-3 fade-in">
+        <div className="card bg-white border border-slate-200 p-4 mb-6 flex flex-col sm:flex-row gap-3">
           <input
             type="text"
-            placeholder="🔍 Search course roadmaps by title, topic, or course name..."
+            placeholder="Search roadmaps by title, topic, or course name..."
             value={search}
             onChange={e => setSearch(e.target.value)}
-            className="input text-xs sm:text-sm py-2.5 flex-1"
+            className="input text-sm py-2 flex-1"
           />
           <select
             value={courseFilter}
             onChange={e => setCourseFilter(e.target.value)}
-            className="input text-xs py-2.5 sm:w-64 font-semibold"
+            className="input text-xs py-2 sm:w-64 font-medium"
           >
-            <option value="All">🎓 All Courses ({roadmaps.length})</option>
+            <option value="All">All Courses ({roadmaps.length})</option>
             {courses.map(c => (
               <option key={c.id} value={c.id}>
-                {c.icon || '🎓'} {c.course_name}
+                {c.course_name}
               </option>
             ))}
           </select>
         </div>
 
-        {/* Roadmaps Grid */}
         {loading ? (
-          <div className="text-center py-20 card bg-white border border-slate-200">
-            <div className="w-10 h-10 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin mx-auto mb-3" />
-            <p className="text-slate-400 text-xs">Loading published course roadmaps...</p>
+          <div className="text-center py-16 card bg-white border border-slate-200">
+            <div className="w-8 h-8 border-2 border-slate-200 border-t-[#2563eb] rounded-full animate-spin mx-auto mb-3" />
+            <p className="text-slate-500 text-xs">Loading published course roadmaps...</p>
           </div>
         ) : filteredRoadmaps.length === 0 ? (
-          <div className="card text-center py-16 bg-white border border-slate-200">
-            <div className="w-16 h-16 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-3xl mx-auto mb-3">
-              🧭
-            </div>
+          <div className="card text-center py-12 bg-white border border-slate-200">
             <h3 className="text-base font-bold text-slate-900 mb-1">
               {roadmaps.length === 0
                 ? 'No published course roadmaps available yet'
                 : 'No roadmaps match your search filter'}
             </h3>
-            <p className="text-slate-400 text-xs mb-5 max-w-md mx-auto">
+            <p className="text-slate-500 text-xs mb-5 max-w-md mx-auto">
               {roadmaps.length === 0
-                ? 'Your teachers have not published any manual course roadmaps yet. Check back soon or generate a personalized AI roadmap!'
-                : 'Try selecting "All Courses" or clearing your search box.'}
+                ? 'Your instructors have not published any course roadmaps yet. Check back soon or generate a personalized study plan.'
+                : 'Try selecting "All Courses" or clearing your search query.'}
             </p>
             <Link
               href="/student/roadmaps"
-              className="btn-purple text-xs px-6 py-2.5 font-bold"
+              className="btn-primary text-xs px-5 py-2.5"
             >
-              🗺️ Open AI-Personalized Roadmaps
+              Open Personalized Study Plans
             </Link>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 stagger">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {filteredRoadmaps.map(rm => {
               const videoStepsCount = (rm.roadmap_steps || []).filter(s => s.youtube_url).length
               return (
                 <Link
                   key={rm.id}
                   href={`/student/course-roadmaps/${rm.id}`}
-                  className="card-hover bg-white border border-slate-200 p-5 sm:p-6 rounded-2xl flex flex-col justify-between group"
+                  className="card-hover bg-white border border-slate-200 p-5 flex flex-col justify-between group"
                 >
                   <div>
-                    <div className="flex items-center justify-between gap-2 flex-wrap mb-2.5">
-                      <span className="text-[11px] font-bold text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full border border-indigo-100">
-                        {rm.courses?.icon || '🎓'} {rm.courses?.course_name || 'Course'}
-                        {rm.courses?.course_code ? ` • ${rm.courses.course_code}` : ''}
+                    <div className="flex items-center justify-between gap-2 flex-wrap mb-3">
+                      <span className="text-xs font-semibold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-md border border-blue-200">
+                        {rm.courses?.course_name || 'Course'}
+                        {rm.courses?.course_code ? ` (${rm.courses.course_code})` : ''}
                       </span>
                       <div className="flex items-center gap-1.5">
-                        <span className="text-[11px] font-semibold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">
-                          📚 {rm.total_steps} Step{rm.total_steps !== 1 ? 's' : ''}
+                        <span className="text-xs font-medium bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md">
+                          {rm.total_steps} Lesson{rm.total_steps !== 1 ? 's' : ''}
                         </span>
                         {videoStepsCount > 0 && (
-                          <span className="text-[11px] font-semibold bg-purple-50 text-purple-700 px-2 py-0.5 rounded-full border border-purple-100">
-                            🎬 {videoStepsCount} Video{videoStepsCount !== 1 ? 's' : ''}
+                          <span className="text-xs font-medium bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded-md border border-emerald-200">
+                            {videoStepsCount} Video{videoStepsCount !== 1 ? 's' : ''}
                           </span>
                         )}
                       </div>
                     </div>
 
-                    <h2 className="text-lg font-extrabold text-slate-900 group-hover:text-indigo-600 transition-colors">
-                      {rm.title}
-                    </h2>
-                    <p className="text-xs text-slate-500 mt-1 line-clamp-2 leading-relaxed">
-                      {rm.description}
-                    </p>
-                    {rm.profiles?.name && (
-                      <p className="text-[11px] text-slate-400 font-medium mt-2">
-                        👩‍🏫 Instructor: <span className="text-slate-600 font-semibold">{rm.profiles.name}</span>
-                      </p>
-                    )}
+                    <div className="flex items-start gap-3">
+                      <div className="w-10 h-10 rounded-lg bg-[#0f172a] text-blue-400 flex items-center justify-center shrink-0 mt-0.5">
+                        <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <circle cx="12" cy="12" r="10" />
+                          <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+                        </svg>
+                      </div>
+                      <div>
+                        <h2 className="text-base font-bold text-slate-900 group-hover:text-blue-600 transition-colors">
+                          {rm.title}
+                        </h2>
+                        <p className="text-xs text-slate-600 mt-1 line-clamp-2 leading-relaxed">
+                          {rm.description}
+                        </p>
+                        {rm.profiles?.name && (
+                          <p className="text-xs text-slate-500 mt-2">
+                            Instructor: <strong className="text-slate-700">{rm.profiles.name}</strong>
+                          </p>
+                        )}
+                      </div>
+                    </div>
                   </div>
 
-                  <div className="mt-5 pt-4 border-t border-slate-100 space-y-2.5">
+                  <div className="mt-4 pt-4 border-t border-slate-200 space-y-2">
                     <RoadmapProgressBar
                       totalSteps={rm.total_steps}
                       completedSteps={rm.completed_steps}
                       compact
                     />
-                    <div className="flex items-center justify-between text-xs font-bold text-indigo-600 pt-1">
+                    <div className="flex items-center justify-between text-xs font-semibold text-[#2563eb] pt-1">
                       <span>
                         {rm.progress_percentage === 100
-                          ? '🎉 Review Completed Roadmap'
+                          ? 'Review Completed Course'
                           : rm.completed_steps > 0
-                          ? '▶ Continue Learning'
-                          : '🚀 Start Learning Roadmap'}
+                          ? 'Continue Lessons'
+                          : 'Start Course Lessons'}
                       </span>
-                      <span className="group-hover:translate-x-1 transition-transform">→</span>
+                      <span className="inline-flex items-center gap-1">
+                        <span>Open</span>
+                        <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <line x1="5" x2="19" y1="12" y2="12" />
+                          <polyline points="12 5 19 12 12 19" />
+                        </svg>
+                      </span>
                     </div>
                   </div>
                 </Link>
@@ -235,7 +231,7 @@ function StudentCourseRoadmapsHubContent() {
             })}
           </div>
         )}
-      </div>
+      </main>
     </div>
   )
 }

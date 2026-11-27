@@ -1,11 +1,6 @@
 "use client"
 import { getRoadmapCompletionPercentage } from '@/services/courseRoadmapService'
 
-/**
- * Reusable progress bar & stats display for a Student Course Roadmap.
- * Displays Total Steps, Completed Steps, Pending Steps, and Progress Percentage:
- * Progress Percentage = (Completed Steps / Total Steps) * 100
- */
 export default function RoadmapProgressBar({
   totalSteps = 0,
   completedSteps = 0,
@@ -18,35 +13,23 @@ export default function RoadmapProgressBar({
 
   const barColor =
     percentage === 100
-      ? 'bg-emerald-500'
-      : percentage >= 50
-      ? 'bg-indigo-600'
+      ? 'bg-emerald-600'
       : percentage > 0
-      ? 'bg-amber-500'
+      ? 'bg-[#2563eb]'
       : 'bg-slate-300'
 
   if (compact) {
     return (
       <div className="w-full">
         <div className="flex items-center justify-between text-xs mb-1.5">
-          <span className="font-semibold text-slate-600">
-            {completed}/{total} steps completed
+          <span className="font-medium text-slate-600">
+            {completed} of {total} lessons completed
           </span>
-          <span
-            className={`font-extrabold ${
-              percentage === 100
-                ? 'text-emerald-600'
-                : percentage > 0
-                ? 'text-indigo-600'
-                : 'text-slate-400'
-            }`}
-          >
-            {percentage}%
-          </span>
+          <span className="font-bold text-slate-900">{percentage}%</span>
         </div>
-        <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden border border-slate-200/70">
+        <div className="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
           <div
-            className={`h-full rounded-full transition-all duration-500 ${barColor}`}
+            className={`h-full rounded-full transition-all duration-300 ${barColor}`}
             style={{ width: `${percentage}%` }}
           />
         </div>
@@ -55,62 +38,42 @@ export default function RoadmapProgressBar({
   }
 
   return (
-    <div className="bg-slate-50/90 border border-slate-200/80 rounded-2xl p-4 sm:p-5">
+    <div className="bg-slate-50 border border-slate-200 rounded-xl p-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
         <div>
-          <span className="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600 block">
-            Your Learning Progress
+          <span className="text-xs font-semibold uppercase tracking-wider text-blue-600 block">
+            Course Progress
           </span>
-          <h3 className="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5">
+          <h3 className="text-sm font-bold text-slate-900 mt-0.5">
             {percentage === 100 && total > 0
-              ? '🎉 Roadmap Completed! Great work!'
+              ? 'All lessons completed'
               : percentage > 0
-              ? `Keep going — you have completed ${completed} of ${total} steps`
-              : 'Start your first step below to track your progress'}
+              ? `${completed} of ${total} lessons completed`
+              : 'Select a lesson below to begin tracking your progress'}
           </h3>
         </div>
-        <div className="flex items-center gap-2 self-start sm:self-center">
-          <span
-            className={`text-2xl sm:text-3xl font-extrabold ${
-              percentage === 100
-                ? 'text-emerald-600'
-                : percentage > 0
-                ? 'text-indigo-600'
-                : 'text-slate-400'
-            }`}
-          >
-            {percentage}%
-          </span>
-        </div>
+        <span className="text-2xl font-bold text-slate-900">{percentage}%</span>
       </div>
 
-      {/* Progress Bar */}
-      <div className="w-full bg-white rounded-full h-3 overflow-hidden border border-slate-200 p-0.5 mb-3.5">
+      <div className="w-full bg-slate-200 rounded-full h-2 overflow-hidden mb-3.5">
         <div
-          className={`h-full rounded-full transition-all duration-500 ${barColor}`}
+          className={`h-full rounded-full transition-all duration-300 ${barColor}`}
           style={{ width: `${percentage}%` }}
         />
       </div>
 
-      {/* Metrics Pills */}
-      <div className="grid grid-cols-3 gap-2.5 text-center">
-        <div className="bg-white border border-slate-200/80 rounded-xl py-2 px-3">
-          <p className="text-base sm:text-lg font-extrabold text-slate-900">{total}</p>
-          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-            Total Steps
-          </p>
+      <div className="grid grid-cols-3 gap-2.5 text-left">
+        <div className="bg-white border border-slate-200 rounded-lg p-2.5">
+          <p className="text-[11px] font-medium text-slate-500">Total Lessons</p>
+          <p className="text-base font-bold text-slate-900">{total}</p>
         </div>
-        <div className="bg-emerald-50/70 border border-emerald-200/80 rounded-xl py-2 px-3">
-          <p className="text-base sm:text-lg font-extrabold text-emerald-600">{completed}</p>
-          <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-700">
-            Completed
-          </p>
+        <div className="bg-white border border-slate-200 rounded-lg p-2.5">
+          <p className="text-[11px] font-medium text-slate-500">Completed</p>
+          <p className="text-base font-bold text-blue-600">{completed}</p>
         </div>
-        <div className="bg-amber-50/70 border border-amber-200/80 rounded-xl py-2 px-3">
-          <p className="text-base sm:text-lg font-extrabold text-amber-600">{pending}</p>
-          <p className="text-[10px] font-bold uppercase tracking-wider text-amber-700">
-            Pending
-          </p>
+        <div className="bg-white border border-slate-200 rounded-lg p-2.5">
+          <p className="text-[11px] font-medium text-slate-500">Remaining</p>
+          <p className="text-base font-bold text-slate-700">{pending}</p>
         </div>
       </div>
     </div>

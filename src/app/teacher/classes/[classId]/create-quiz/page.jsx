@@ -44,11 +44,8 @@ function CreateQuizContent() {
     load()
   }, [classId, user])
 
-  // Get subtopics for the currently selected topic
   const currentTopicObj = topics.find(t => t.topic_name === selectedTopic)
   const availableSubtopics = currentTopicObj?.subtopics || []
-
-  // Resolve the final subtopic value
   const finalSubtopic = useCustomSubtopic ? customSubtopic.trim() : selectedSubtopic
 
   function handleTopicSelect(topicName) {
@@ -80,13 +77,11 @@ function CreateQuizContent() {
     setSuccess('')
 
     try {
-      // Generate 20 questions using Gemini AI (with optional subtopic)
       const questions = await generateClassroomQuiz(selectedTopic, difficulty, finalSubtopic)
       if (!Array.isArray(questions) || questions.length < 5) {
-        throw new Error('AI returned insufficient questions. Try again.')
+        throw new Error('Returned insufficient questions. Please try again.')
       }
 
-      // Save quiz + questions to DB
       const quiz = await createQuiz({
         title: title.trim(),
         quizType: 'classroom',
@@ -100,76 +95,75 @@ function CreateQuizContent() {
       }, questions)
 
       if (quiz) {
-        setSuccess(`✅ Quiz "${quiz.title}" created with ${questions.length} questions! It's currently unpublished — you can publish it whenever you are ready.`)
+        setSuccess(`Quiz "${quiz.title}" created with ${questions.length} questions. It is saved as Draft so you can review questions before publishing.`)
         setTitle('')
         setSelectedTopic('')
         setSelectedSubtopic('')
         setCustomSubtopic('')
         setUseCustomSubtopic(false)
       } else {
-        setError('Failed to save quiz. Try again.')
+        setError('Failed to save quiz. Please try again.')
       }
     } catch (err) {
-      setError(`❌ ${err.message}`)
+      setError(err.message || 'Failed to generate quiz.')
     }
     setGenerating(false)
   }
 
   if (loading) return (
     <div className="page-container min-h-screen flex items-center justify-center">
-      <div className="w-10 h-10 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin"></div>
+      <div className="w-8 h-8 border-2 border-slate-200 border-t-blue-600 rounded-full animate-spin"></div>
     </div>
   )
 
   return (
     <div className="page-container min-h-screen">
       <Navbar />
-      <div className="max-w-2xl mx-auto px-4 py-8">
-        <div className="mb-6 fade-in">
-          <button onClick={() => router.push(`/teacher/classes/${classId}`)} className="text-slate-500 hover:text-indigo-600 text-xs font-bold mb-3 inline-block transition-colors">
-            ← Back to {cls?.class_name}
+      <main className="max-w-2xl mx-auto px-4 py-8">
+        <div className="mb-6">
+          <button onClick={() => router.push(`/teacher/classes/${classId}`)} className="text-slate-600 hover:text-slate-900 text-xs font-semibold mb-3 inline-block">
+            Back to {cls?.class_name}
           </button>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="text-xs font-bold uppercase tracking-widest text-purple-600 bg-purple-50 px-2.5 py-1 rounded-full border border-purple-100">
-              Exam Generator
-            </span>
-          </div>
-          <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">🤖 Create AI Quiz</h1>
-          <p className="text-slate-500 text-xs sm:text-sm mt-0.5">Generate 20 tailored MCQs using Gemini AI for this classroom cohort</p>
+          <p className="text-xs font-semibold uppercase tracking-wider text-blue-600 mb-1">
+            Classroom Assessment
+          </p>
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Create Class Quiz</h1>
+          <p className="text-slate-600 text-xs sm:text-sm mt-0.5">Generate 20 multiple-choice questions for this classroom cohort.</p>
         </div>
 
-        {error && <div className="bg-rose-50 border border-rose-200 text-rose-700 rounded-xl p-3.5 mb-4 text-xs font-semibold">⚠️ {error}</div>}
-        {success && <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl p-3.5 mb-4 text-xs font-bold">{success}</div>}
+        {error && <div className="bg-red-50 border border-red-200 text-red-700 rounded-md p-3.5 mb-4 text-xs font-medium">{error}</div>}
+        {success && <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-md p-3.5 mb-4 text-xs font-semibold">{success}</div>}
 
-        <form onSubmit={handleGenerate} className="card bg-white border border-slate-200 shadow-sm space-y-5 p-6 sm:p-8 fade-in">
+        <form onSubmit={handleGenerate} className="card bg-white border border-slate-200 space-y-5 p-6 sm:p-8 rounded-lg">
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1.5">Quiz Title *</label>
-            <input className="input" type="text" placeholder="e.g. Week 3 — Data Structures Test" value={title} onChange={e => setTitle(e.target.value)} required />
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">Quiz Title *</label>
+            <input className="input" type="text" placeholder="e.g. Week 3: Data Structures Assessment" value={title} onChange={e => setTitle(e.target.value)} required />
           </div>
 
-          {/* Topic Selection */}
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-2">Subject Topic *</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-2">Subject Topic *</label>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
               {topics.map(t => (
-                <button key={t.id} type="button" onClick={() => handleTopicSelect(t.topic_name)}
-                  className={`p-3 rounded-xl text-xs font-semibold text-left border-2 transition-all flex items-center gap-2 ${
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => handleTopicSelect(t.topic_name)}
+                  className={`p-3 rounded-md text-xs font-semibold text-left border transition-colors ${
                     selectedTopic === t.topic_name
-                      ? 'border-indigo-600 bg-indigo-50/80 text-indigo-950 shadow-xs'
+                      ? 'border-blue-600 bg-blue-50/60 text-slate-900'
                       : 'border-slate-200 hover:border-slate-300 text-slate-700 bg-white hover:bg-slate-50'
-                  }`}>
-                  <span className="text-lg shrink-0">{t.icon || '📚'}</span>
-                  <span className="truncate">{t.topic_name}</span>
+                  }`}
+                >
+                  <span className="truncate block">{t.topic_name}</span>
                 </button>
               ))}
             </div>
           </div>
 
-          {/* Subtopic Selection */}
           {selectedTopic && (
-            <div className="fade-in bg-slate-50 p-4 rounded-2xl border border-slate-200/80">
-              <label className="block text-xs font-bold text-slate-700 mb-2">
-                Subtopic <span className="text-slate-400 font-normal">(optional — narrows down questions)</span>
+            <div className="bg-slate-50 p-4 rounded-md border border-slate-200">
+              <label className="block text-xs font-semibold text-slate-700 mb-2">
+                Subtopic <span className="text-slate-500 font-normal">(optional: narrows question focus)</span>
               </label>
 
               {availableSubtopics.length > 0 && (
@@ -179,27 +173,26 @@ function CreateQuizContent() {
                       key={sub.id}
                       type="button"
                       onClick={() => handleSubtopicSelect(sub.subtopic_name)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
+                      className={`px-3 py-1.5 rounded text-xs font-semibold border transition-colors ${
                         !useCustomSubtopic && selectedSubtopic === sub.subtopic_name
-                          ? 'border-purple-600 bg-purple-100 text-purple-900 font-bold'
-                          : 'border-slate-200 hover:border-slate-300 text-slate-600 bg-white'
+                          ? 'border-emerald-700 bg-blue-600 text-white'
+                          : 'border-slate-200 hover:border-slate-300 text-slate-700 bg-white'
                       }`}
                     >
                       {sub.subtopic_name}
                     </button>
                   ))}
 
-                  {/* Custom subtopic chip */}
                   <button
                     type="button"
                     onClick={handleCustomToggle}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
+                    className={`px-3 py-1.5 rounded text-xs font-semibold border transition-colors ${
                       useCustomSubtopic
-                        ? 'border-amber-600 bg-amber-100 text-amber-900 font-bold'
-                        : 'border-dashed border-slate-300 text-slate-500 bg-white hover:border-slate-400'
+                        ? 'border-slate-900 bg-slate-900 text-white'
+                        : 'border-dashed border-slate-300 text-slate-600 bg-white hover:border-slate-400'
                     }`}
                   >
-                    ✏️ Custom Focus
+                    Custom Focus
                   </button>
                 </div>
               )}
@@ -219,59 +212,57 @@ function CreateQuizContent() {
                 <button
                   type="button"
                   onClick={() => { setSelectedSubtopic(''); setCustomSubtopic(''); setUseCustomSubtopic(false) }}
-                  className="text-[11px] font-bold text-slate-400 hover:text-slate-600 mt-2 transition-colors"
+                  className="text-[11px] font-semibold text-slate-500 hover:text-slate-800 mt-2"
                 >
-                  ✕ Clear subtopic (generate from entire subject)
+                  Clear subtopic (generate from entire subject)
                 </button>
               )}
             </div>
           )}
 
-          {/* Difficulty Selection */}
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-2">Difficulty Level *</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-2">Difficulty Level *</label>
             <div className="grid grid-cols-3 gap-3">
               {[
-                { level: 'Easy', icon: '🟢', desc: 'Basic fundamentals' },
-                { level: 'Medium', icon: '🟡', desc: 'Intermediate' },
-                { level: 'Hard', icon: '🔴', desc: 'Advanced challenge' },
+                { level: 'Easy', desc: 'Foundational' },
+                { level: 'Medium', desc: 'Intermediate' },
+                { level: 'Hard', desc: 'Advanced' },
               ].map(d => (
-                <button key={d.level} type="button" onClick={() => setDifficulty(d.level)}
-                  className={`p-3.5 rounded-xl text-center border-2 transition-all ${
-                    difficulty === d.level ? 'border-amber-500 bg-amber-50/80 ring-2 ring-amber-500/20' : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
-                  }`}>
-                  <div className="text-xl mb-1">{d.icon}</div>
+                <button
+                  key={d.level}
+                  type="button"
+                  onClick={() => setDifficulty(d.level)}
+                  className={`p-3 rounded-md text-center border transition-colors ${
+                    difficulty === d.level
+                      ? 'border-blue-600 bg-blue-50/60 text-slate-900'
+                      : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
+                  }`}
+                >
                   <div className="font-bold text-slate-900 text-xs">{d.level}</div>
+                  <div className="text-[11px] text-slate-500 mt-0.5">{d.desc}</div>
                 </button>
               ))}
             </div>
           </div>
 
-          {/* Timer */}
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1.5">Exam Timer (minutes)</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">Exam Timer (minutes)</label>
             <input className="input w-36" type="number" min={5} max={120} value={timerMinutes} onChange={e => setTimerMinutes(Number(e.target.value))} />
           </div>
 
-          {/* Summary Box */}
           {selectedTopic && (
-            <div className="bg-indigo-50/70 border border-indigo-100 rounded-xl p-3.5 text-xs text-indigo-950 fade-in">
-              📋 Generating <b className="text-indigo-900">20 {difficulty} MCQs</b> on{' '}
-              <b className="text-indigo-900">{selectedTopic}</b>
-              {finalSubtopic && <> → <b className="text-purple-900">{finalSubtopic}</b></>}
+            <div className="bg-slate-50 border border-slate-200 rounded-md p-3.5 text-xs text-slate-700">
+              Generating <strong className="text-slate-900">20 {difficulty} MCQs</strong> on{' '}
+              <strong className="text-slate-900">{selectedTopic}</strong>
+              {finalSubtopic && <> ({finalSubtopic})</>}
             </div>
           )}
 
-          <button type="submit" disabled={generating} className="btn-primary w-full py-4 text-base font-extrabold shadow-lg shadow-indigo-600/20 disabled:shadow-none">
-            {generating ? (
-              <span className="flex items-center justify-center gap-2">
-                <span className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
-                Generating 20 questions with AI...
-              </span>
-            ) : '🤖 Generate & Save Quiz'}
+          <button type="submit" disabled={generating} className="btn-primary w-full py-3.5 text-sm font-semibold">
+            {generating ? 'Generating 20 questions...' : 'Generate and Save Quiz'}
           </button>
         </form>
-      </div>
+      </main>
     </div>
   )
 }

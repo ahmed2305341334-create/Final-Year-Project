@@ -1,31 +1,36 @@
 export default function TopicSelector({ topics, selectedTopic, onSelect }) {
   return (
-    <div className="card mb-5 fade-in border border-slate-200 shadow-xs">
-      <div className="flex items-center gap-2 mb-1">
-        <span className="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold flex items-center justify-center">1</span>
+    <div className="card mb-5 border border-slate-200 bg-white">
+      <div className="flex items-center gap-2.5 mb-1">
+        <span className="w-6 h-6 rounded-md bg-[#0f172a] text-white text-xs font-bold flex items-center justify-center">
+          1
+        </span>
         <h2 className="text-base font-bold text-slate-900">Select Subject</h2>
       </div>
-      <p className="text-slate-500 text-xs mb-4 ml-8">Choose your subject area to get started</p>
-      
+      <p className="text-slate-600 text-xs mb-4 ml-8">Choose a subject category to begin</p>
+
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-        {topics.map((t) => {
-          const isSelected = selectedTopic?.id === t.id;
+        {topics.map(t => {
+          const isSelected = selectedTopic?.id === t.id
           return (
             <button
               key={t.id}
+              type="button"
               onClick={() => onSelect(t)}
-              className={`p-3.5 rounded-xl text-xs font-semibold text-left border-2 transition-all flex items-center gap-2.5 ${
+              className={`p-3 rounded-lg text-xs font-medium text-left border transition-colors duration-150 flex items-center justify-between ${
                 isSelected
-                  ? 'border-indigo-600 bg-indigo-50/80 text-indigo-900 shadow-xs ring-2 ring-indigo-600/10'
-                  : 'border-slate-200 hover:border-slate-300 text-slate-700 bg-white hover:bg-slate-50/80'
+                  ? 'border-[#2563eb] bg-blue-50 text-blue-950 font-semibold'
+                  : 'border-slate-200 hover:border-slate-300 text-slate-700 bg-white hover:bg-slate-50'
               }`}
             >
-              <span className="text-xl shrink-0">{t.icon || '📚'}</span>
               <span className="truncate">{t.topic_name}</span>
+              <span className="text-[11px] text-slate-400 ml-2 shrink-0">
+                {(t.subtopics || []).length}
+              </span>
             </button>
-          );
+          )
         })}
       </div>
     </div>
-  );
+  )
 }

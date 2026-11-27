@@ -8,13 +8,11 @@ import RoleGate from '@/components/RoleGate'
 import Navbar from '@/components/Navbar'
 import LoadingScreen from '@/components/LoadingScreen'
 
-// Reusable Quiz Components
 import QuizCard from '@/components/quiz/QuizCard'
 import Timer from '@/components/quiz/Timer'
 import ResultCard from '@/components/quiz/ResultCard'
 import QuizReview from '@/components/quiz/QuizReview'
 
-// Services
 import { getCoursesWithHierarchy } from '@/services/courseService'
 import {
   getPublishedTopicQuestionCounts,
@@ -29,30 +27,25 @@ function StudentCoursesQuizContent() {
   const topRef = useRef(null)
   const submitRef = useRef(false)
 
-  // Step state: 'setup' | 'loading' | 'quiz' | 'submitting' | 'results'
   const [step, setStep] = useState('setup')
   const [courses, setCourses] = useState([])
   const [loadingCourses, setLoadingCourses] = useState(true)
 
-  // Cascading Selection State (Steps 1-8)
   const [selectedCourse, setSelectedCourse] = useState(null)
   const [selectedSubject, setSelectedSubject] = useState(null)
   const [selectedTopic, setSelectedTopic] = useState(null)
   const [difficulty, setDifficulty] = useState('Normal')
   const [questionCount, setQuestionCount] = useState(10)
 
-  // Available Published Question Counts per Difficulty for Selected Topic
   const [topicCounts, setTopicCounts] = useState({ Easy: 0, Normal: 0, Hard: 0, total: 0 })
   const [loadingCounts, setLoadingCounts] = useState(false)
 
-  // Quiz Session State
   const [questions, setQuestions] = useState([])
   const [answers, setAnswers] = useState({})
   const [results, setResults] = useState(null)
   const [error, setError] = useState('')
   const [quizDurationSeconds, setQuizDurationSeconds] = useState(20 * 60)
 
-  // Timer Hook
   const { timeLeft, resetTimer, stopTimer } = useQuizTimer(
     quizDurationSeconds,
     () => {
@@ -61,14 +54,12 @@ function StudentCoursesQuizContent() {
     false
   )
 
-  // Load Available Courses (with nested Subjects & Topics)
   useEffect(() => {
     async function load() {
       try {
         const data = await getCoursesWithHierarchy()
         setCourses((data || []).filter(c => c.is_active !== false))
       } catch (err) {
-        console.error('Failed to load courses:', err)
         setError('Failed to load available courses.')
       } finally {
         setLoadingCourses(false)
@@ -77,7 +68,6 @@ function StudentCoursesQuizContent() {
     load()
   }, [])
 
-  // Whenever student selects a Topic, check how many Published questions exist
   useEffect(() => {
     if (!selectedTopic?.id) {
       setTopicCounts({ Easy: 0, Normal: 0, Hard: 0, total: 0 })
@@ -89,7 +79,6 @@ function StudentCoursesQuizContent() {
       .then(counts => {
         if (!active) return
         setTopicCounts(counts)
-        // Auto-select a difficulty that has questions if current difficulty has 0
         if (counts[difficulty] === 0) {
           if (counts.Normal > 0) setDifficulty('Normal')
           else if (counts.Easy > 0) setDifficulty('Easy')
@@ -108,23 +97,22 @@ function StudentCoursesQuizContent() {
   const availableTopics = selectedSubject?.topics || []
   const availableForDifficulty = topicCounts[difficulty] || 0
 
-  // Start Quiz (Fetch published questions from Supabase DB, NO AI)
   async function handleStartQuiz() {
     setError('')
     if (!selectedCourse) {
-      setError('Please select a Course.')
+      setError('Please select a course.')
       return
     }
     if (!selectedSubject) {
-      setError('Please select a Subject.')
+      setError('Please select a subject.')
       return
     }
     if (!selectedTopic) {
-      setError('Please select a Topic.')
+      setError('Please select a topic.')
       return
     }
     if (!difficulty) {
-      setError('Please select a Difficulty level (Easy, Normal, or Hard).')
+      setError('Please select a difficulty level (Easy, Normal, or Hard).')
       return
     }
 
@@ -138,13 +126,12 @@ function StudentCoursesQuizContent() {
 
       if (!fetchedQuestions || fetchedQuestions.length === 0) {
         setError(
-          `No published ${difficulty} questions are available yet for "${selectedTopic.topic_name}". Please try another difficulty level or topic.`
+          `No published ${difficulty} questions are available yet for "${selectedTopic.topic_name}". Please select another difficulty or topic.`
         )
         setStep('setup')
         return
       }
 
-      // 1 minute per question (minimum 5 minutes)
       const durationSec = Math.max(5, fetchedQuestions.length) * 60
       setQuizDurationSeconds(durationSec)
       setQuestions(fetchedQuestions)
@@ -160,7 +147,6 @@ function StudentCoursesQuizContent() {
     }
   }
 
-  // Submit Quiz & Grade via Supabase Server-Side RPC
   async function handleSubmitQuiz(autoSubmit = false) {
     if (submitRef.current) return
     submitRef.current = true
@@ -185,24 +171,22 @@ function StudentCoursesQuizContent() {
       setResults({
         ...graded,
         topic: selectedTopic?.topic_name || 'Course Quiz',
-        subtopic: `${selectedCourse?.course_name} • ${selectedSubject?.subject_name} → ${selectedTopic?.topic_name}`,
+        subtopic: `${selectedCourse?.course_name} / ${selectedSubject?.subject_name} / ${selectedTopic?.topic_name}`,
         difficulty,
       })
       setStep('results')
       setTimeout(() => topRef.current?.scrollIntoView({ behavior: 'smooth' }), 100)
     } catch (err) {
-      console.error('Course quiz submit error:', err)
       setError(err.message || 'Failed to submit quiz.')
       submitRef.current = false
       setStep('quiz')
     }
   }
 
-  // Loading states
   if (step === 'loading') {
     return (
       <LoadingScreen
-        message={`Fetching published ${difficulty} questions for ${selectedTopic?.topic_name}...`}
+        message={`Loading published ${difficulty} questions for ${selectedTopic?.topic_name}...`}
       />
     )
   }
@@ -210,62 +194,58 @@ function StudentCoursesQuizContent() {
   if (step === 'submitting') {
     return (
       <LoadingScreen
-        message="Submitting your answers & calculating your score..."
+        message="Submitting your responses and grading your exam..."
       />
     )
   }
 
-  // ═════════════════════════════════════════════════════════════
-  // STEP: SETUP (Workflow Steps 1 through 9)
-  // ═════════════════════════════════════════════════════════════
   if (step === 'setup') {
     return (
       <div className="page-container min-h-screen" ref={topRef}>
         <Navbar />
-        <div className="max-w-4xl mx-auto px-4 py-8">
-          {/* Header */}
-          <div className="mb-6 fade-in">
-            <div className="flex items-center gap-2 mb-1">
-              <span className="text-xs font-bold uppercase tracking-widest text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full border border-indigo-100">
-                Instructor-Curated Question Bank
-              </span>
-            </div>
-            <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">
-              🎓 Available Courses & Quizzes
+        <main className="max-w-4xl mx-auto px-4 sm:px-6 py-8">
+          <div className="welcome-banner mb-6">
+            <p className="text-xs font-semibold uppercase tracking-wider text-blue-300 mb-1">
+              Instructor Question Bank
+            </p>
+            <h1 className="text-2xl font-bold text-white">
+              Available Courses and Quizzes
             </h1>
-            <p className="text-slate-500 text-xs sm:text-sm mt-1">
-              Select your Course, Subject, Topic, Difficulty, and number of questions to take a verified course quiz
+            <p className="text-slate-300 text-xs sm:text-sm mt-1">
+              Select a course, subject, topic, difficulty, and question count to start a timed course assessment.
             </p>
           </div>
 
           {error && (
-            <div className="bg-rose-50 border border-rose-200 text-rose-700 rounded-xl p-3.5 mb-5 text-xs font-bold flex items-center justify-between fade-in">
-              <span>⚠️ {error}</span>
-              <button onClick={() => setError('')} className="ml-3 font-extrabold">✕</button>
+            <div className="bg-red-50 border border-red-200 text-red-700 rounded-lg p-3.5 mb-5 text-xs font-medium flex items-center justify-between">
+              <span>{error}</span>
+              <button type="button" onClick={() => setError('')} className="ml-3 font-bold">
+                Close
+              </button>
             </div>
           )}
 
           {loadingCourses ? (
-            <div className="card bg-white border border-slate-200 p-16 text-center">
-              <div className="w-10 h-10 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin mx-auto mb-3"></div>
-              <p className="text-slate-400 text-xs">Loading available courses...</p>
+            <div className="card bg-white border border-slate-200 p-12 text-center">
+              <div className="w-8 h-8 border-2 border-slate-200 border-t-[#2563eb] rounded-full animate-spin mx-auto mb-3" />
+              <p className="text-slate-500 text-xs">Loading available courses...</p>
             </div>
           ) : (
             <div className="space-y-5">
-              {/* 1 & 2. Select a Course */}
-              <div className="card bg-white border border-slate-200 shadow-xs p-6 fade-in">
-                <div className="flex items-center gap-2 mb-1">
-                  <span className="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 text-xs font-extrabold flex items-center justify-center">
+              {/* Step 1: Select a Course */}
+              <div className="card bg-white border border-slate-200 p-5">
+                <div className="flex items-center gap-2.5 mb-1">
+                  <span className="w-6 h-6 rounded-md bg-[#0f172a] text-white text-xs font-bold flex items-center justify-center">
                     1
                   </span>
                   <h2 className="text-base font-bold text-slate-900">Select a Course</h2>
                 </div>
-                <p className="text-slate-500 text-xs mb-4 ml-8">
-                  Choose an available academic course to view its subjects
+                <p className="text-slate-600 text-xs mb-4 ml-8">
+                  Choose an academic course to view its subjects
                 </p>
 
                 {courses.length === 0 ? (
-                  <p className="text-xs text-slate-400 italic ml-8">No courses available yet.</p>
+                  <p className="text-xs text-slate-500 ml-8">No courses available yet.</p>
                 ) : (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {courses.map(course => {
@@ -281,35 +261,39 @@ function StudentCoursesQuizContent() {
                             setSelectedTopic(null)
                             setError('')
                           }}
-                          className={`p-4 rounded-2xl text-left border-2 transition-all flex items-start gap-3.5 ${
+                          className={`p-4 rounded-xl text-left border transition-all duration-150 ${
                             isSelected
-                              ? 'border-indigo-600 bg-indigo-50/80 text-indigo-950 shadow-xs ring-2 ring-indigo-600/10'
-                              : 'border-slate-200 hover:border-slate-300 bg-white hover:bg-slate-50/70 text-slate-800'
+                              ? 'border-[#2563eb] bg-blue-50/70 text-slate-900 shadow-xs'
+                              : 'border-slate-200 hover:border-blue-300 bg-white text-slate-800'
                           }`}
                         >
-                          <div className="w-11 h-11 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-2xl shrink-0">
-                            {course.icon || '🎓'}
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-center gap-2 flex-wrap">
+                          <div className="flex items-center justify-between gap-2 mb-1.5">
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                                isSelected ? 'bg-[#2563eb] text-white' : 'bg-[#0f172a] text-blue-400'
+                              }`}>
+                                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                  <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+                                </svg>
+                              </div>
                               <h3 className="font-bold text-sm text-slate-900 truncate">
                                 {course.course_name}
                               </h3>
-                              {course.course_code && (
-                                <span className="text-[10px] font-mono font-bold text-indigo-700 bg-white px-2 py-0.5 rounded border border-indigo-200">
-                                  {course.course_code}
-                                </span>
-                              )}
                             </div>
-                            {course.description && (
-                              <p className="text-xs text-slate-500 mt-0.5 line-clamp-1">
-                                {course.description}
-                              </p>
+                            {course.course_code && (
+                              <span className="text-[11px] font-mono font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-200 shrink-0">
+                                {course.course_code}
+                              </span>
                             )}
-                            <p className="text-[11px] font-semibold text-indigo-600 mt-1.5">
-                              {subjectCount} subject{subjectCount !== 1 ? 's' : ''} available
-                            </p>
                           </div>
+                          {course.description && (
+                            <p className="text-xs text-slate-600 line-clamp-1 mb-2">
+                              {course.description}
+                            </p>
+                          )}
+                          <p className="text-xs font-semibold text-[#2563eb]">
+                            {subjectCount} subject{subjectCount !== 1 ? 's' : ''} available
+                          </p>
                         </button>
                       )
                     })}
@@ -317,21 +301,21 @@ function StudentCoursesQuizContent() {
                 )}
               </div>
 
-              {/* 3 & 4. Display & Select Subject Belonging to Selected Course */}
+              {/* Step 2: Select a Subject */}
               {selectedCourse && (
-                <div className="card bg-white border border-slate-200 shadow-xs p-6 fade-in">
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="w-6 h-6 rounded-full bg-purple-100 text-purple-700 text-xs font-extrabold flex items-center justify-center">
+                <div className="card bg-white border border-slate-200 p-5">
+                  <div className="flex items-center gap-2.5 mb-1">
+                    <span className="w-6 h-6 rounded-md bg-[#0f172a] text-white text-xs font-bold flex items-center justify-center">
                       2
                     </span>
                     <h2 className="text-base font-bold text-slate-900">Select a Subject</h2>
                   </div>
-                  <p className="text-slate-500 text-xs mb-4 ml-8">
-                    Subjects under <span className="font-bold text-slate-700">{selectedCourse.course_name}</span>
+                  <p className="text-slate-600 text-xs mb-4 ml-8">
+                    Subjects under <span className="font-semibold text-slate-800">{selectedCourse.course_name}</span>
                   </p>
 
                   {availableSubjects.length === 0 ? (
-                    <p className="text-xs text-slate-400 italic ml-8">
+                    <p className="text-xs text-slate-500 ml-8">
                       No subjects have been added to this course yet.
                     </p>
                   ) : (
@@ -348,21 +332,18 @@ function StudentCoursesQuizContent() {
                               setSelectedTopic(null)
                               setError('')
                             }}
-                            className={`p-4 rounded-2xl text-left border-2 transition-all flex items-center gap-3 ${
+                            className={`p-3.5 rounded-lg text-left border transition-colors duration-150 ${
                               isSelected
-                                ? 'border-purple-600 bg-purple-50/80 text-purple-950 shadow-xs ring-2 ring-purple-600/10'
-                                : 'border-slate-200 hover:border-slate-300 bg-white hover:bg-slate-50 text-slate-800'
+                                ? 'border-[#2563eb] bg-blue-50/70 text-slate-900'
+                                : 'border-slate-200 hover:border-blue-300 bg-white text-slate-800'
                             }`}
                           >
-                            <span className="text-2xl shrink-0">{subject.icon || '📘'}</span>
-                            <div className="min-w-0">
-                              <h3 className="font-bold text-xs sm:text-sm text-slate-900 truncate">
-                                {subject.subject_name}
-                              </h3>
-                              <p className="text-[11px] text-slate-500 mt-0.5">
-                                {topicCount} topic{topicCount !== 1 ? 's' : ''}
-                              </p>
-                            </div>
+                            <h3 className="font-bold text-xs sm:text-sm text-slate-900 truncate">
+                              {subject.subject_name}
+                            </h3>
+                            <p className="text-xs text-slate-500 mt-1">
+                              {topicCount} topic{topicCount !== 1 ? 's' : ''}
+                            </p>
                           </button>
                         )
                       })}
@@ -371,21 +352,21 @@ function StudentCoursesQuizContent() {
                 </div>
               )}
 
-              {/* 5 & 6. Display & Select Topic Belonging to Selected Subject */}
+              {/* Step 3: Select a Topic */}
               {selectedSubject && (
-                <div className="card bg-white border border-slate-200 shadow-xs p-6 fade-in">
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 text-xs font-extrabold flex items-center justify-center">
+                <div className="card bg-white border border-slate-200 p-5">
+                  <div className="flex items-center gap-2.5 mb-1">
+                    <span className="w-6 h-6 rounded-md bg-[#0f172a] text-white text-xs font-bold flex items-center justify-center">
                       3
                     </span>
                     <h2 className="text-base font-bold text-slate-900">Select a Topic</h2>
                   </div>
-                  <p className="text-slate-500 text-xs mb-4 ml-8">
-                    Topics available in <span className="font-bold text-slate-700">{selectedSubject.subject_name}</span>
+                  <p className="text-slate-600 text-xs mb-4 ml-8">
+                    Topics available in <span className="font-semibold text-slate-800">{selectedSubject.subject_name}</span>
                   </p>
 
                   {availableTopics.length === 0 ? (
-                    <p className="text-xs text-slate-400 italic ml-8">
+                    <p className="text-xs text-slate-500 ml-8">
                       No topics assigned to this subject yet.
                     </p>
                   ) : (
@@ -400,14 +381,13 @@ function StudentCoursesQuizContent() {
                               setSelectedTopic(topic)
                               setError('')
                             }}
-                            className={`p-3.5 rounded-xl text-xs font-bold text-left border-2 transition-all flex items-center gap-2.5 ${
+                            className={`p-3 rounded-lg text-xs font-medium text-left border transition-colors duration-150 truncate ${
                               isSelected
-                                ? 'border-emerald-600 bg-emerald-50 text-emerald-950 shadow-xs ring-2 ring-emerald-600/10'
-                                : 'border-slate-200 hover:border-slate-300 text-slate-700 bg-white hover:bg-slate-50'
+                                ? 'border-[#2563eb] bg-blue-50 text-blue-950 font-semibold'
+                                : 'border-slate-200 hover:border-blue-300 text-slate-700 bg-white hover:bg-slate-50'
                             }`}
                           >
-                            <span className="text-xl shrink-0">{topic.icon || '📚'}</span>
-                            <span className="truncate">{topic.topic_name}</span>
+                            {topic.topic_name}
                           </button>
                         )
                       })}
@@ -416,33 +396,32 @@ function StudentCoursesQuizContent() {
                 </div>
               )}
 
-              {/* 7 & 8. Select Difficulty (Easy, Normal, Hard) & Number of Questions */}
+              {/* Steps 4 & 5: Difficulty and Number of Questions */}
               {selectedTopic && (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-5 fade-in">
-                  {/* 7. Difficulty Selector */}
-                  <div className="card bg-white border border-slate-200 shadow-xs p-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  <div className="card bg-white border border-slate-200 p-5">
                     <div className="flex items-center justify-between mb-1">
-                      <div className="flex items-center gap-2">
-                        <span className="w-6 h-6 rounded-full bg-amber-100 text-amber-700 text-xs font-extrabold flex items-center justify-center">
+                      <div className="flex items-center gap-2.5">
+                        <span className="w-6 h-6 rounded-md bg-[#0f172a] text-white text-xs font-bold flex items-center justify-center">
                           4
                         </span>
                         <h2 className="text-base font-bold text-slate-900">Select Difficulty</h2>
                       </div>
                       {loadingCounts ? (
-                        <span className="text-[11px] text-slate-400">Checking bank...</span>
+                        <span className="text-xs text-slate-500">Checking bank...</span>
                       ) : (
-                        <span className="text-[11px] font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full">
-                          {topicCounts.total} published total
+                        <span className="text-xs font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
+                          {topicCounts.total} published
                         </span>
                       )}
                     </div>
-                    <p className="text-slate-500 text-xs mb-4 ml-8">Choose your challenge level</p>
+                    <p className="text-slate-600 text-xs mb-4 ml-8">Choose question complexity</p>
 
                     <div className="grid grid-cols-3 gap-2.5">
                       {[
-                        { level: 'Easy', icon: '🟢', desc: 'Fundamentals' },
-                        { level: 'Normal', icon: '🟡', desc: 'Standard' },
-                        { level: 'Hard', icon: '🔴', desc: 'Advanced' },
+                        { level: 'Easy', desc: 'Fundamentals' },
+                        { level: 'Normal', desc: 'Standard' },
+                        { level: 'Hard', desc: 'Advanced' },
                       ].map(d => {
                         const isSelected = difficulty === d.level
                         const count = topicCounts[d.level] || 0
@@ -451,17 +430,21 @@ function StudentCoursesQuizContent() {
                             key={d.level}
                             type="button"
                             onClick={() => setDifficulty(d.level)}
-                            className={`p-3.5 rounded-xl text-center border-2 transition-all ${
+                            className={`p-3 rounded-lg text-center border transition-colors duration-150 ${
                               isSelected
-                                ? 'border-indigo-600 bg-indigo-50/80 ring-2 ring-indigo-600/15'
+                                ? 'border-[#2563eb] bg-blue-50/70'
                                 : 'border-slate-200 hover:border-slate-300 bg-white'
                             }`}
                           >
-                            <div className="text-xl mb-1">{d.icon}</div>
                             <div className="font-bold text-xs text-slate-900">{d.level}</div>
-                            <div className={`text-[10px] font-bold mt-1 px-1.5 py-0.5 rounded-full inline-block ${
-                              count > 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-400'
-                            }`}>
+                            <div className="text-[11px] text-slate-500 mt-0.5">{d.desc}</div>
+                            <div
+                              className={`text-[11px] font-semibold mt-1.5 px-2 py-0.5 rounded inline-block ${
+                                count > 0
+                                  ? 'bg-blue-50 text-blue-800 border border-blue-200'
+                                  : 'bg-slate-100 text-slate-500'
+                              }`}
+                            >
                               {count} Q{count !== 1 ? 's' : ''}
                             </div>
                           </button>
@@ -470,19 +453,18 @@ function StudentCoursesQuizContent() {
                     </div>
                   </div>
 
-                  {/* 8. Number of Questions Selector */}
-                  <div className="card bg-white border border-slate-200 shadow-xs p-6">
-                    <div className="flex items-center gap-2 mb-1">
-                      <span className="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 text-xs font-extrabold flex items-center justify-center">
+                  <div className="card bg-white border border-slate-200 p-5">
+                    <div className="flex items-center gap-2.5 mb-1">
+                      <span className="w-6 h-6 rounded-md bg-[#0f172a] text-white text-xs font-bold flex items-center justify-center">
                         5
                       </span>
                       <h2 className="text-base font-bold text-slate-900">Number of Questions</h2>
                     </div>
-                    <p className="text-slate-500 text-xs mb-4 ml-8">
-                      Questions are randomized when more are available
+                    <p className="text-slate-600 text-xs mb-4 ml-8">
+                      Questions are randomized from the published bank
                     </p>
 
-                    <div className="grid grid-cols-4 gap-2.5 mb-4">
+                    <div className="grid grid-cols-4 gap-2 mb-4">
                       {[5, 10, 15, 20].map(cnt => {
                         const isSelected = questionCount === cnt
                         return (
@@ -490,9 +472,9 @@ function StudentCoursesQuizContent() {
                             key={cnt}
                             type="button"
                             onClick={() => setQuestionCount(cnt)}
-                            className={`py-3.5 rounded-xl text-xs font-extrabold border-2 transition-all ${
+                            className={`py-2.5 rounded-lg text-xs font-semibold border transition-colors duration-150 ${
                               isSelected
-                                ? 'border-indigo-600 bg-indigo-600 text-white shadow-xs'
+                                ? 'border-[#2563eb] bg-[#2563eb] text-white'
                                 : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
                             }`}
                           >
@@ -502,18 +484,18 @@ function StudentCoursesQuizContent() {
                       })}
                     </div>
 
-                    <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-3 text-xs text-slate-600">
+                    <div className="bg-slate-50 border border-slate-200 rounded-lg p-3 text-xs text-slate-600">
                       {availableForDifficulty === 0 ? (
-                        <span className="text-rose-600 font-semibold">
-                          ⚠️ No published {difficulty} questions in "{selectedTopic.topic_name}" yet.
+                        <span className="text-red-700 font-medium">
+                          No published {difficulty} questions in "{selectedTopic.topic_name}" yet.
                         </span>
                       ) : availableForDifficulty < questionCount ? (
                         <span>
-                          ℹ️ <b>{availableForDifficulty}</b> published {difficulty} question{availableForDifficulty !== 1 ? 's' : ''} available — your quiz will include all <b>{availableForDifficulty}</b> randomized questions.
+                          <strong>{availableForDifficulty}</strong> published {difficulty} question{availableForDifficulty !== 1 ? 's' : ''} available. Your quiz will include all <strong>{availableForDifficulty}</strong> questions.
                         </span>
                       ) : (
                         <span>
-                          ✅ <b>{questionCount}</b> randomized questions will be selected from <b>{availableForDifficulty}</b> published {difficulty} questions.
+                          <strong>{questionCount}</strong> randomized questions will be selected from <strong>{availableForDifficulty}</strong> published {difficulty} questions.
                         </span>
                       )}
                     </div>
@@ -521,57 +503,50 @@ function StudentCoursesQuizContent() {
                 </div>
               )}
 
-              {/* 9. Start Quiz Button */}
               {selectedTopic && (
                 <button
                   type="button"
                   onClick={handleStartQuiz}
                   disabled={!selectedCourse || !selectedSubject || !selectedTopic || availableForDifficulty === 0}
-                  className="btn-primary w-full py-4 text-base font-extrabold shadow-lg shadow-indigo-600/20 disabled:shadow-none fade-in"
+                  className="btn-primary w-full py-3.5 text-sm font-semibold"
                 >
-                  🚀 Start Course Quiz ({Math.min(questionCount, availableForDifficulty || questionCount)} Questions)
+                  Start Course Quiz ({Math.min(questionCount, availableForDifficulty || questionCount)} Questions)
                 </button>
               )}
             </div>
           )}
-        </div>
+        </main>
       </div>
     )
   }
 
-  // ═════════════════════════════════════════════════════════════
-  // STEP: QUIZ PLAYER (Workflow Steps 11, 12, 13)
-  // Reuses existing QuizCard and Timer components
-  // ═════════════════════════════════════════════════════════════
   if (step === 'quiz') {
     const answeredCount = Object.keys(answers).length
     return (
-      <div className="min-h-screen bg-slate-50" ref={topRef}>
-        {/* Sticky Quiz Header */}
-        <div className="sticky top-0 z-50 bg-white/90 backdrop-blur-xl border-b border-slate-200 shadow-xs">
+      <div className="min-h-screen bg-[#f8fafc]" ref={topRef}>
+        <div className="sticky top-0 z-50 bg-white border-b border-slate-200">
           <div className="max-w-3xl mx-auto px-4 py-3 flex justify-between items-center">
             <div>
-              <p className="font-extrabold text-indigo-600 text-sm">
-                {selectedTopic?.topic_name} • {difficulty}
+              <p className="font-bold text-slate-900 text-sm">
+                {selectedTopic?.topic_name} ({difficulty})
               </p>
-              <p className="text-xs text-slate-500 font-medium">
-                {selectedCourse?.course_name} → {selectedSubject?.subject_name} • {answeredCount} of {questions.length} answered
+              <p className="text-xs text-slate-500">
+                {selectedCourse?.course_name} / {selectedSubject?.subject_name} | {answeredCount} of {questions.length} answered
               </p>
             </div>
             <Timer timeLeft={timeLeft} />
           </div>
           <div className="max-w-3xl mx-auto px-4 pb-2">
-            <div className="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+            <div className="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
               <div
-                className="bg-indigo-600 h-1.5 rounded-full transition-all"
+                className="bg-[#2563eb] h-1.5 rounded-full transition-all"
                 style={{ width: `${questions.length ? (answeredCount / questions.length) * 100 : 0}%` }}
               />
             </div>
           </div>
         </div>
 
-        {/* Questions List using reusable QuizCard */}
-        <div className="max-w-3xl mx-auto p-4 space-y-5 pb-32 pt-6">
+        <div className="max-w-3xl mx-auto p-4 space-y-4 pb-28 pt-6">
           {questions.map((q, i) => (
             <QuizCard
               key={q.id || i}
@@ -584,17 +559,17 @@ function StudentCoursesQuizContent() {
           ))}
         </div>
 
-        {/* Bottom Sticky Submit Bar */}
-        <div className="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-xl border-t border-slate-200 p-4 z-50 shadow-lg">
+        <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 p-4 z-50">
           <div className="max-w-3xl mx-auto flex items-center justify-between">
-            <p className="text-xs sm:text-sm font-semibold text-slate-600">
+            <p className="text-xs sm:text-sm font-medium text-slate-600">
               {answeredCount === questions.length
-                ? '✅ All questions answered!'
-                : `⏱️ ${questions.length - answeredCount} question${questions.length - answeredCount !== 1 ? 's' : ''} remaining`}
+                ? 'All questions answered'
+                : `${questions.length - answeredCount} question${questions.length - answeredCount !== 1 ? 's' : ''} remaining`}
             </p>
             <button
+              type="button"
               onClick={() => handleSubmitQuiz(false)}
-              className="btn-success px-8 py-3 text-sm font-bold shadow-md shadow-emerald-600/25"
+              className="btn-primary px-6 py-2.5 text-sm"
             >
               Submit Quiz
             </button>
@@ -604,20 +579,17 @@ function StudentCoursesQuizContent() {
     )
   }
 
-  // ═════════════════════════════════════════════════════════════
-  // STEP: FINAL RESULTS & REVIEW (Workflow Steps 14, 15, 16)
-  // Reuses existing ResultCard and QuizReview components
-  // ═════════════════════════════════════════════════════════════
   if (step === 'results' && results) {
     return (
       <div className="page-container min-h-screen" ref={topRef}>
         <Navbar />
-        <div className="max-w-3xl mx-auto px-4 py-8 pb-20">
+        <main className="max-w-3xl mx-auto px-4 py-8 pb-20">
           <ResultCard results={results} />
           <QuizReview questions={questions} answers={results.answers || answers} />
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-6">
             <button
+              type="button"
               onClick={() => {
                 localStorage.setItem(
                   'roadmapData',
@@ -632,29 +604,30 @@ function StudentCoursesQuizContent() {
                 )
                 router.push('/student/roadmaps')
               }}
-              className="btn-purple py-3.5 text-sm font-bold"
+              className="btn-navy py-3 text-xs sm:text-sm"
             >
-              🗺️ Get Learning Roadmap
+              Generate Study Plan
             </button>
             <button
+              type="button"
               onClick={() => {
                 setStep('setup')
                 setAnswers({})
                 setQuestions([])
                 setResults(null)
               }}
-              className="btn-primary py-3.5 text-sm font-bold"
+              className="btn-primary py-3 text-xs sm:text-sm"
             >
-              🔄 Take Another Course Quiz
+              Take Another Course Quiz
             </button>
             <Link
               href="/student/quiz-history"
-              className="btn-secondary py-3.5 text-sm font-bold text-center"
+              className="btn-secondary py-3 text-xs sm:text-sm text-center"
             >
-              📋 View Quiz History
+              View Quiz History
             </Link>
           </div>
-        </div>
+        </main>
       </div>
     )
   }
@@ -669,4 +642,3 @@ export default function StudentCoursesPage() {
     </RoleGate>
   )
 }
-

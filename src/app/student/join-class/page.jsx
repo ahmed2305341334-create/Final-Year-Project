@@ -35,22 +35,26 @@ function JoinClassContent() {
   return (
     <div className="page-container min-h-screen">
       <Navbar />
-      <div className="max-w-md mx-auto px-4 py-8">
-        <div className="mb-6 fade-in">
-          <button onClick={() => router.push('/student/classes')} className="text-slate-400 hover:text-white text-sm mb-3 inline-block">
-            ← Back to Classes
+      <main className="max-w-md mx-auto px-4 py-8">
+        <div className="mb-6">
+          <button onClick={() => router.push('/student/classes')} className="text-slate-600 hover:text-slate-900 text-xs font-semibold mb-3 inline-block">
+            Back to Classes
           </button>
-          <h1 className="text-3xl font-bold text-white">🏫 Join a Class</h1>
-          <p className="text-slate-400 mt-1">Enter the class code and password from your teacher</p>
+          <h1 className="text-2xl font-bold text-slate-900">Join a Class</h1>
+          <p className="text-slate-600 text-sm mt-1">Enter the class code and password provided by your instructor.</p>
         </div>
 
-        {error && <div className="bg-red-500/10 border border-red-500/30 text-red-300 rounded-xl p-3 mb-4 text-sm">{error}</div>}
+        {error && (
+          <div className="bg-red-50 border border-red-200 text-red-700 rounded-md p-3 mb-4 text-xs font-medium">
+            {error}
+          </div>
+        )}
 
-        <form onSubmit={handleJoin} className="card space-y-4 fade-in">
+        <form onSubmit={handleJoin} className="card bg-white border border-slate-200 p-6 rounded-lg space-y-4">
           <div>
-            <label className="block text-sm text-slate-400 mb-1.5">Class Code</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">Class Code</label>
             <input
-              className="input uppercase tracking-widest text-center text-lg font-mono"
+              className="input uppercase tracking-widest text-center text-base font-mono font-semibold"
               type="text"
               placeholder="ABC123"
               maxLength={6}
@@ -60,7 +64,7 @@ function JoinClassContent() {
             />
           </div>
           <div>
-            <label className="block text-sm text-slate-400 mb-1.5">Class Password</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">Class Password</label>
             <input
               className="input"
               type="password"
@@ -70,16 +74,11 @@ function JoinClassContent() {
               required
             />
           </div>
-          <button type="submit" disabled={loading} className="btn-primary w-full py-3">
-            {loading ? (
-              <span className="flex items-center justify-center gap-2">
-                <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
-                Joining...
-              </span>
-            ) : '🔑 Join Class'}
+          <button type="submit" disabled={loading} className="btn-primary w-full py-2.5 text-sm font-semibold">
+            {loading ? 'Joining...' : 'Join Class'}
           </button>
         </form>
-      </div>
+      </main>
     </div>
   )
 }

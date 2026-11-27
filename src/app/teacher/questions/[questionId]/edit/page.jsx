@@ -25,7 +25,6 @@ function EditTeacherQuestionContent() {
   const [loading, setLoading] = useState(true)
   const [unauthorized, setUnauthorized] = useState(false)
 
-  // Form State
   const [courseId, setCourseId] = useState('')
   const [subjectId, setSubjectId] = useState('')
   const [topicId, setTopicId] = useState('')
@@ -37,7 +36,6 @@ function EditTeacherQuestionContent() {
   const [difficulty, setDifficulty] = useState('Normal')
   const [status, setStatus] = useState('Draft')
 
-  // Action State
   const [savingStatus, setSavingStatus] = useState('')
   const [error, setError] = useState('')
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
@@ -61,7 +59,6 @@ function EditTeacherQuestionContent() {
           return
         }
 
-        // Enforce strict teacher ownership check
         if (qData.creator_id !== user.id) {
           setUnauthorized(true)
           setLoading(false)
@@ -187,7 +184,7 @@ function EditTeacherQuestionContent() {
       <div className="page-container min-h-screen">
         <Navbar />
         <div className="flex items-center justify-center py-24">
-          <div className="w-10 h-10 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin"></div>
+          <div className="w-8 h-8 border-2 border-slate-200 border-t-blue-600 rounded-full animate-spin"></div>
         </div>
       </div>
     )
@@ -198,14 +195,13 @@ function EditTeacherQuestionContent() {
       <div className="page-container min-h-screen">
         <Navbar />
         <div className="max-w-md mx-auto px-4 py-20 text-center">
-          <div className="card bg-white border border-slate-200 p-8">
-            <p className="text-4xl mb-3">🔒</p>
-            <h2 className="text-lg font-extrabold text-slate-900 mb-1">Access Denied</h2>
+          <div className="card bg-white border border-slate-200 p-8 rounded-lg">
+            <h2 className="text-lg font-bold text-slate-900 mb-1">Access Denied</h2>
             <p className="text-xs text-slate-500 mb-5">
               You can only edit or delete questions that you created.
             </p>
-            <Link href="/teacher/questions" className="btn-primary text-xs px-6 py-2.5 font-bold">
-              ← Back to My Questions
+            <Link href="/teacher/questions" className="btn-primary text-xs px-5 py-2.5 font-semibold">
+              Back to My Questions
             </Link>
           </div>
         </div>
@@ -216,21 +212,20 @@ function EditTeacherQuestionContent() {
   return (
     <div className="page-container min-h-screen">
       <Navbar />
-      <div className="max-w-3xl mx-auto px-4 py-8">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 fade-in">
+      <main className="max-w-3xl mx-auto px-4 py-8">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
           <div>
             <Link
               href="/teacher/questions"
-              className="text-slate-500 hover:text-indigo-600 text-xs font-bold mb-2 inline-block transition-colors"
+              className="text-slate-600 hover:text-slate-900 text-xs font-semibold mb-2 inline-block"
             >
-              ← Back to My Questions
+              Back to My Questions
             </Link>
             <div className="flex items-center gap-2 mb-1">
-              <span className="text-xs font-bold uppercase tracking-widest text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full border border-indigo-100">
+              <span className="text-xs font-semibold uppercase tracking-wider text-blue-600">
                 Edit Question
               </span>
-              <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${
+              <span className={`text-[11px] font-semibold px-2.5 py-0.5 rounded border ${
                 status === 'Published'
                   ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                   : 'bg-slate-100 text-slate-600 border-slate-200'
@@ -238,38 +233,36 @@ function EditTeacherQuestionContent() {
                 Current: {status}
               </span>
             </div>
-            <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">
-              ✏️ Edit MCQ Question
+            <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
+              Edit Multiple-Choice Question
             </h1>
           </div>
 
           <button
             type="button"
             onClick={() => setConfirmDeleteOpen(true)}
-            className="text-xs px-4 py-2.5 rounded-xl bg-rose-50 text-rose-700 hover:bg-rose-100 font-bold border border-rose-200 transition-all self-start sm:self-center"
+            className="text-xs px-4 py-2 rounded-md bg-red-50 text-red-700 hover:bg-red-100 font-semibold border border-red-200 transition-colors self-start sm:self-center"
           >
-            🗑️ Delete Question
+            Delete Question
           </button>
         </div>
 
         {error && (
-          <div className="bg-rose-50 border border-rose-200 text-rose-700 rounded-xl p-3.5 mb-5 text-xs font-bold flex items-center justify-between fade-in">
-            <span>⚠️ {error}</span>
-            <button onClick={() => setError('')} className="ml-3">✕</button>
+          <div className="bg-red-50 border border-red-200 text-red-700 rounded-md p-3.5 mb-5 text-xs font-semibold flex items-center justify-between">
+            <span>{error}</span>
+            <button onClick={() => setError('')} className="ml-3">Close</button>
           </div>
         )}
 
-        <div className="card bg-white border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6 fade-in">
-          {/* Course -> Subject -> Topic Selection */}
-          <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-5 space-y-4">
-            <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-2">
-              <span>🎯</span> Course, Subject & Topic Selection
+        <div className="card bg-white border border-slate-200 p-6 sm:p-8 space-y-6 rounded-lg">
+          <div className="bg-slate-50 border border-slate-200 rounded-lg p-5 space-y-4">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+              Course, Subject, and Topic Selection
             </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-              {/* 1. Course */}
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                   1. Select Course *
                 </label>
                 <select
@@ -279,21 +272,20 @@ function EditTeacherQuestionContent() {
                     setSubjectId('')
                     setTopicId('')
                   }}
-                  className="input text-xs py-2.5 font-semibold"
+                  className="input text-xs py-2 font-medium"
                   required
                 >
-                  <option value="">-- Choose Course --</option>
+                  <option value="">Choose Course</option>
                   {courses.map(c => (
                     <option key={c.id} value={c.id}>
-                      {c.icon || '🎓'} {c.course_name}
+                      {c.course_name}
                     </option>
                   ))}
                 </select>
               </div>
 
-              {/* 2. Subject */}
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                   2. Select Subject *
                 </label>
                 <select
@@ -303,55 +295,53 @@ function EditTeacherQuestionContent() {
                     setTopicId('')
                   }}
                   disabled={!courseId}
-                  className="input text-xs py-2.5 font-semibold disabled:bg-slate-100 disabled:text-slate-400"
+                  className="input text-xs py-2 font-medium disabled:bg-slate-100 disabled:text-slate-400"
                   required
                 >
                   <option value="">
-                    {!courseId ? 'Select a Course first' : '-- Choose Subject --'}
+                    {!courseId ? 'Select a Course first' : 'Choose Subject'}
                   </option>
                   {availableSubjects.map(s => (
                     <option key={s.id} value={s.id}>
-                      {s.icon || '📘'} {s.subject_name}
+                      {s.subject_name}
                     </option>
                   ))}
                 </select>
               </div>
 
-              {/* 3. Topic */}
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                   3. Select Topic *
                 </label>
                 <select
                   value={topicId}
                   onChange={e => setTopicId(e.target.value)}
                   disabled={!subjectId}
-                  className="input text-xs py-2.5 font-semibold disabled:bg-slate-100 disabled:text-slate-400"
+                  className="input text-xs py-2 font-medium disabled:bg-slate-100 disabled:text-slate-400"
                   required
                 >
                   <option value="">
-                    {!subjectId ? 'Select a Subject first' : '-- Choose Topic --'}
+                    {!subjectId ? 'Select a Subject first' : 'Choose Topic'}
                   </option>
                   {availableTopics.map(t => (
                     <option key={t.id} value={t.id}>
-                      {t.icon || '📚'} {t.topic_name}
+                      {t.topic_name}
                     </option>
                   ))}
                 </select>
               </div>
             </div>
 
-            {/* Subtopic Tag */}
             {topicId && (
-              <div className="pt-2 border-t border-slate-200/70">
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Subtopic / Concept Tag <span className="text-slate-400 font-normal">(optional)</span>
+              <div className="pt-2 border-t border-slate-200">
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  Subtopic or Concept Tag <span className="text-slate-500 font-normal">(optional)</span>
                 </label>
                 <input
                   type="text"
                   list="edit-teacher-subtopics"
                   className="input text-xs py-2 bg-white"
-                  placeholder="e.g. Binary Search Trees, Newton's Second Law..."
+                  placeholder="e.g. Binary Search Trees, Second Law of Motion"
                   value={subtopic}
                   onChange={e => setSubtopic(e.target.value)}
                 />
@@ -366,9 +356,8 @@ function EditTeacherQuestionContent() {
             )}
           </div>
 
-          {/* Question Text */}
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1.5">
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
               Question Prompt *
             </label>
             <textarea
@@ -379,14 +368,13 @@ function EditTeacherQuestionContent() {
             />
           </div>
 
-          {/* Four Options (A, B, C, D) & Correct Answer */}
           <div>
             <div className="flex items-center justify-between mb-2">
-              <label className="block text-xs font-bold text-slate-700">
-                MCQ Options (A, B, C, D) & Correct Answer *
+              <label className="block text-xs font-semibold text-slate-700">
+                MCQ Options (A, B, C, D) and Correct Answer *
               </label>
-              <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
-                ✓ Correct Answer: Option {['A', 'B', 'C', 'D'][correctIndex]}
+              <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded border border-emerald-200">
+                Correct Answer: Option {['A', 'B', 'C', 'D'][correctIndex]}
               </span>
             </div>
 
@@ -396,18 +384,18 @@ function EditTeacherQuestionContent() {
                 return (
                   <div
                     key={letter}
-                    className={`flex items-center gap-3 p-2.5 rounded-2xl border-2 transition-all ${
+                    className={`flex items-center gap-3 p-2.5 rounded-md border transition-colors ${
                       isCorrect
-                        ? 'border-emerald-500 bg-emerald-50/40 ring-2 ring-emerald-500/10'
+                        ? 'border-blue-600 bg-blue-50/40'
                         : 'border-slate-200 bg-white hover:border-slate-300'
                     }`}
                   >
                     <button
                       type="button"
                       onClick={() => setCorrectIndex(idx)}
-                      className={`w-9 h-9 rounded-xl text-xs font-extrabold flex items-center justify-center shrink-0 transition-all ${
+                      className={`w-8 h-8 rounded text-xs font-bold flex items-center justify-center shrink-0 transition-colors ${
                         isCorrect
-                          ? 'bg-emerald-600 text-white shadow-xs'
+                          ? 'bg-blue-600 text-white'
                           : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                       }`}
                     >
@@ -423,13 +411,13 @@ function EditTeacherQuestionContent() {
                       required
                     />
 
-                    <label className="flex items-center gap-1.5 cursor-pointer pr-2 text-xs font-bold text-slate-600">
+                    <label className="flex items-center gap-1.5 cursor-pointer pr-2 text-xs font-semibold text-slate-600">
                       <input
                         type="radio"
                         name="edit_correct_option"
                         checked={isCorrect}
                         onChange={() => setCorrectIndex(idx)}
-                        className="w-4 h-4 accent-emerald-600 cursor-pointer"
+                        className="w-4 h-4 accent-blue-600 cursor-pointer"
                       />
                       <span className="hidden sm:inline">
                         {isCorrect ? 'Correct' : 'Mark Correct'}
@@ -441,9 +429,8 @@ function EditTeacherQuestionContent() {
             </div>
           </div>
 
-          {/* Explanation */}
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1.5">
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
               Answer Explanation *
             </label>
             <textarea
@@ -454,40 +441,37 @@ function EditTeacherQuestionContent() {
             />
           </div>
 
-          {/* Difficulty Selection */}
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-2">
-              Select Difficulty Level *
+            <label className="block text-xs font-semibold text-slate-700 mb-2">
+              Difficulty Level *
             </label>
             <div className="grid grid-cols-3 gap-3">
               {[
-                { level: 'Easy', icon: '🟢', desc: 'Foundational concepts' },
-                { level: 'Normal', icon: '🟡', desc: 'Standard course level' },
-                { level: 'Hard', icon: '🔴', desc: 'Advanced problem solving' },
+                { level: 'Easy', desc: 'Foundational concepts' },
+                { level: 'Normal', desc: 'Standard course level' },
+                { level: 'Hard', desc: 'Advanced problem solving' },
               ].map(d => (
                 <button
                   key={d.level}
                   type="button"
                   onClick={() => setDifficulty(d.level)}
-                  className={`p-3.5 rounded-2xl text-center border-2 transition-all ${
+                  className={`p-3 rounded-md text-center border transition-colors ${
                     difficulty === d.level
-                      ? 'border-indigo-600 bg-indigo-50/80 ring-2 ring-indigo-600/15'
+                      ? 'border-blue-600 bg-blue-50/50 text-slate-900'
                       : 'border-slate-200 hover:border-slate-300 bg-white'
                   }`}
                 >
-                  <div className="text-xl mb-0.5">{d.icon}</div>
-                  <div className="font-extrabold text-slate-900 text-xs sm:text-sm">{d.level}</div>
+                  <div className="font-bold text-slate-900 text-xs sm:text-sm">{d.level}</div>
                   <div className="text-[11px] text-slate-500 mt-0.5">{d.desc}</div>
                 </button>
               ))}
             </div>
           </div>
 
-          {/* Action Buttons */}
           <div className="pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">
             <Link
               href="/teacher/questions"
-              className="btn-secondary w-full sm:w-auto text-xs sm:text-sm px-5 py-3 font-bold text-center"
+              className="btn-secondary w-full sm:w-auto text-xs sm:text-sm px-5 py-2.5 font-semibold text-center"
             >
               Cancel
             </Link>
@@ -497,22 +481,22 @@ function EditTeacherQuestionContent() {
                 type="button"
                 disabled={!!savingStatus}
                 onClick={() => handleUpdate('Draft')}
-                className="btn-secondary w-full sm:w-auto text-xs sm:text-sm px-5 py-3 font-bold"
+                className="btn-secondary w-full sm:w-auto text-xs sm:text-sm px-5 py-2.5 font-semibold"
               >
-                {savingStatus === 'Draft' ? 'Saving Draft...' : '📝 Save as Draft'}
+                {savingStatus === 'Draft' ? 'Saving Draft...' : 'Save as Draft'}
               </button>
               <button
                 type="button"
                 disabled={!!savingStatus}
                 onClick={() => handleUpdate('Published')}
-                className="btn-success w-full sm:w-auto text-xs sm:text-sm px-6 py-3 font-bold shadow-md shadow-emerald-600/20"
+                className="btn-primary w-full sm:w-auto text-xs sm:text-sm px-6 py-2.5 font-semibold"
               >
-                {savingStatus === 'Published' ? 'Publishing...' : '🚀 Save & Publish'}
+                {savingStatus === 'Published' ? 'Publishing...' : 'Save and Publish'}
               </button>
             </div>
           </div>
         </div>
-      </div>
+      </main>
 
       <ConfirmModal
         isOpen={confirmDeleteOpen}
@@ -533,4 +517,3 @@ export default function EditTeacherQuestionPage() {
     </ProtectedRoute>
   )
 }
-

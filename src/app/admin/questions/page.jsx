@@ -21,7 +21,6 @@ function AdminQuestionsContent() {
   const [loading, setLoading] = useState(true)
   const [message, setMessage] = useState({ text: '', type: '' })
 
-  // Filters
   const [search, setSearch] = useState('')
   const [courseFilter, setCourseFilter] = useState('All')
   const [subjectFilter, setSubjectFilter] = useState('All')
@@ -30,11 +29,9 @@ function AdminQuestionsContent() {
   const [statusFilter, setStatusFilter] = useState('All')
   const [creatorFilter, setCreatorFilter] = useState('All')
 
-  // Modal State for Add / Edit Question
   const [modalOpen, setModalOpen] = useState(false)
   const [editingQuestion, setEditingQuestion] = useState(null)
 
-  // Delete Confirmation Modal
   const [confirmState, setConfirmState] = useState({
     isOpen: false,
     title: '',
@@ -76,8 +73,8 @@ function AdminQuestionsContent() {
     await saveManualQuestion(formData)
     showToast(
       formData.questionId
-        ? '✅ Question updated successfully!'
-        : '✅ New question added to Question Bank!'
+        ? 'Question updated.'
+        : 'New question added to Question Bank.'
     )
     await loadAll()
   }
@@ -86,10 +83,10 @@ function AdminQuestionsContent() {
     const nextStatus = q.status === 'Published' ? 'Draft' : 'Published'
     try {
       await updateManualQuestionStatus(q.id, nextStatus)
-      showToast(`✅ Question status changed to ${nextStatus}!`)
+      showToast(`Question status changed to ${nextStatus}.`)
       await loadAll()
     } catch (err) {
-      showToast(`❌ ${err.message}`, 'error')
+      showToast(err.message, 'error')
     }
   }
 
@@ -104,16 +101,15 @@ function AdminQuestionsContent() {
         setDeleting(false)
         setConfirmState({ isOpen: false, title: '', message: '', onConfirm: null })
         if (ok) {
-          showToast('✅ Question deleted.')
+          showToast('Question deleted.')
           await loadAll()
         } else {
-          showToast('❌ Failed to delete question.', 'error')
+          showToast('Failed to delete question.', 'error')
         }
       },
     })
   }
 
-  // Unique creators (teachers/admins) for filtering
   const creators = Array.from(
     new Map(
       questions
@@ -165,27 +161,24 @@ function AdminQuestionsContent() {
 
   const difficultyBadge = diff => {
     if (diff === 'Easy') return 'bg-emerald-50 text-emerald-700 border-emerald-200'
-    if (diff === 'Hard') return 'bg-rose-50 text-rose-700 border-rose-200'
+    if (diff === 'Hard') return 'bg-red-50 text-red-700 border-red-200'
     return 'bg-amber-50 text-amber-700 border-amber-200'
   }
 
   return (
     <div className="page-container min-h-screen">
       <Navbar />
-      <div className="max-w-6xl mx-auto px-4 py-8">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 fade-in">
+      <main className="max-w-6xl mx-auto px-4 py-8">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
           <div>
-            <div className="flex items-center gap-2 mb-1">
-              <span className="text-xs font-bold uppercase tracking-widest text-purple-600 bg-purple-50 px-2.5 py-1 rounded-full border border-purple-100">
-                Course Question Repository
-              </span>
-            </div>
-            <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">
-              ❓ Question Bank Management
+            <p className="text-xs font-semibold uppercase tracking-wider text-blue-600 mb-1">
+              Course Question Repository
+            </p>
+            <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
+              Question Bank Management
             </h1>
-            <p className="text-slate-500 text-xs sm:text-sm mt-0.5">
-              View all teacher-created questions, review quality, or add, edit, and publish MCQs
+            <p className="text-slate-600 text-xs sm:text-sm mt-0.5">
+              View all instructor-created questions, review quality, or add, edit, and publish MCQs.
             </p>
           </div>
 
@@ -194,59 +187,57 @@ function AdminQuestionsContent() {
               setEditingQuestion(null)
               setModalOpen(true)
             }}
-            className="btn-primary text-xs sm:text-sm px-5 py-2.5 font-bold"
+            className="btn-primary text-xs sm:text-sm px-4 py-2.5 font-semibold"
           >
-            ➕ Add Manual Question
+            Add Manual Question
           </button>
         </div>
 
-        {/* Summary Stats */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 mb-6 stagger">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 mb-6">
           <div className="stat-card">
-            <p className="text-2xl sm:text-3xl font-extrabold text-indigo-600">{questions.length}</p>
-            <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mt-0.5">Total Questions</p>
+            <p className="text-2xl font-bold text-slate-900">{questions.length}</p>
+            <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mt-0.5">Total Questions</p>
           </div>
           <div className="stat-card">
-            <p className="text-2xl sm:text-3xl font-extrabold text-emerald-600">{publishedCount}</p>
-            <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mt-0.5">Published Live</p>
+            <p className="text-2xl font-bold text-emerald-700">{publishedCount}</p>
+            <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mt-0.5">Published Live</p>
           </div>
           <div className="stat-card">
-            <p className="text-2xl sm:text-3xl font-extrabold text-amber-600">{draftCount}</p>
-            <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mt-0.5">Drafts</p>
+            <p className="text-2xl font-bold text-slate-900">{draftCount}</p>
+            <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mt-0.5">Drafts</p>
           </div>
           <div className="stat-card">
-            <p className="text-2xl sm:text-3xl font-extrabold text-purple-600">{creators.length}</p>
-            <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mt-0.5">Contributing Authors</p>
+            <p className="text-2xl font-bold text-slate-900">{creators.length}</p>
+            <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mt-0.5">Contributing Authors</p>
           </div>
         </div>
 
         {message.text && (
-          <div className={`rounded-xl p-3.5 mb-5 text-xs font-bold fade-in flex items-center justify-between ${
+          <div className={`rounded-md p-3.5 mb-5 text-xs font-semibold flex items-center justify-between ${
             message.type === 'error'
-              ? 'bg-rose-50 border border-rose-200 text-rose-700'
+              ? 'bg-red-50 border border-red-200 text-red-700'
               : 'bg-emerald-50 border border-emerald-200 text-emerald-800'
           }`}>
             <span>{message.text}</span>
-            <button onClick={() => setMessage({ text: '', type: '' })} className="ml-3">✕</button>
+            <button onClick={() => setMessage({ text: '', type: '' })} className="ml-3">Close</button>
           </div>
         )}
 
-        {/* Filter Bar */}
-        <div className="card bg-white border border-slate-200 p-5 rounded-2xl shadow-xs mb-6 space-y-3 fade-in">
+        <div className="card bg-white border border-slate-200 p-5 rounded-lg mb-6 space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <input
               type="text"
-              placeholder="🔍 Search by question text, subtopic, or teacher..."
+              placeholder="Search by question text, subtopic, or instructor..."
               value={search}
               onChange={e => setSearch(e.target.value)}
-              className="input text-xs py-2.5 sm:col-span-2"
+              className="input text-xs py-2 sm:col-span-2"
             />
             <select
               value={creatorFilter}
               onChange={e => setCreatorFilter(e.target.value)}
-              className="input text-xs py-2.5"
+              className="input text-xs py-2"
             >
-              <option value="All">👤 All Teachers / Creators</option>
+              <option value="All">All Teachers and Creators</option>
               {creators.map(c => (
                 <option key={c.id} value={c.id}>
                   {c.name || c.email} ({c.role})
@@ -265,7 +256,7 @@ function AdminQuestionsContent() {
               }}
               className="input text-xs py-2"
             >
-              <option value="All">🎓 All Courses</option>
+              <option value="All">All Courses</option>
               {courses.map(c => (
                 <option key={c.id} value={c.id}>{c.course_name}</option>
               ))}
@@ -279,7 +270,7 @@ function AdminQuestionsContent() {
               }}
               className="input text-xs py-2"
             >
-              <option value="All">📘 All Subjects</option>
+              <option value="All">All Subjects</option>
               {filteredSubjects.map(s => (
                 <option key={s.id} value={s.id}>{s.subject_name}</option>
               ))}
@@ -290,7 +281,7 @@ function AdminQuestionsContent() {
               onChange={e => setTopicFilter(e.target.value)}
               className="input text-xs py-2"
             >
-              <option value="All">📚 All Topics</option>
+              <option value="All">All Topics</option>
               {filteredTopics.map(t => (
                 <option key={t.id} value={t.id}>{t.topic_name}</option>
               ))}
@@ -301,10 +292,10 @@ function AdminQuestionsContent() {
               onChange={e => setDifficultyFilter(e.target.value)}
               className="input text-xs py-2"
             >
-              <option value="All">⚡ All Difficulties</option>
-              <option value="Easy">🟢 Easy</option>
-              <option value="Normal">🟡 Normal</option>
-              <option value="Hard">🔴 Hard</option>
+              <option value="All">All Difficulties</option>
+              <option value="Easy">Easy</option>
+              <option value="Normal">Normal</option>
+              <option value="Hard">Hard</option>
             </select>
 
             <select
@@ -312,28 +303,24 @@ function AdminQuestionsContent() {
               onChange={e => setStatusFilter(e.target.value)}
               className="input text-xs py-2"
             >
-              <option value="All">📌 All Statuses</option>
-              <option value="Published">🟢 Published</option>
-              <option value="Draft">⚪ Draft</option>
+              <option value="All">All Statuses</option>
+              <option value="Published">Published</option>
+              <option value="Draft">Draft</option>
             </select>
           </div>
         </div>
 
-        {/* Questions List */}
         {loading ? (
-          <div className="text-center py-20 card bg-white border border-slate-200">
-            <div className="w-10 h-10 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin mx-auto mb-3"></div>
-            <p className="text-slate-400 text-xs">Loading question bank...</p>
+          <div className="text-center py-20 card bg-white border border-slate-200 rounded-lg">
+            <div className="w-8 h-8 border-2 border-slate-200 border-t-blue-600 rounded-full animate-spin mx-auto mb-3"></div>
+            <p className="text-slate-500 text-xs">Loading question bank...</p>
           </div>
         ) : filteredQuestions.length === 0 ? (
-          <div className="card text-center py-16 bg-white border border-slate-200">
-            <div className="w-16 h-16 rounded-2xl bg-purple-50 border border-purple-100 flex items-center justify-center text-3xl mx-auto mb-3">
-              ❓
-            </div>
+          <div className="card text-center py-14 bg-white border border-slate-200 rounded-lg">
             <h3 className="text-base font-bold text-slate-900 mb-1">No manual questions found</h3>
-            <p className="text-slate-400 text-xs mb-4">
+            <p className="text-slate-500 text-xs mb-4">
               {questions.length === 0
-                ? 'Click "+ Add Manual Question" to add the first course-based MCQ.'
+                ? 'Click "Add Manual Question" to add the first course-based MCQ.'
                 : 'No questions match your active filters.'}
             </p>
             <button
@@ -341,62 +328,61 @@ function AdminQuestionsContent() {
                 setEditingQuestion(null)
                 setModalOpen(true)
               }}
-              className="btn-primary text-xs px-6 py-2.5 font-bold"
+              className="btn-primary text-xs px-5 py-2.5 font-semibold"
             >
-              ➕ Add First Question
+              Add First Question
             </button>
           </div>
         ) : (
-          <div className="space-y-4 stagger">
+          <div className="space-y-4">
             {filteredQuestions.map((q, idx) => {
               const courseName = q.topics?.subjects?.courses?.course_name
               const subjectName = q.topics?.subjects?.subject_name
               const topicName = q.topics?.topic_name
 
               return (
-                <div key={q.id} className="card bg-white border border-slate-200 p-5 sm:p-6 rounded-2xl shadow-xs">
-                  {/* Top Meta Row */}
+                <div key={q.id} className="card bg-white border border-slate-200 p-5 rounded-lg">
                   <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-100">
                     <div className="flex items-center flex-wrap gap-1.5">
-                      <span className="w-7 h-7 rounded-lg bg-indigo-50 border border-indigo-100 text-indigo-700 flex items-center justify-center text-xs font-extrabold">
+                      <span className="w-7 h-7 rounded bg-slate-100 border border-slate-200 text-slate-800 flex items-center justify-center text-xs font-bold">
                         #{idx + 1}
                       </span>
                       {courseName && (
-                        <span className="text-[11px] font-semibold bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full">
-                          🎓 {courseName}
+                        <span className="text-[11px] font-medium bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded">
+                          {courseName}
                         </span>
                       )}
                       {subjectName && (
-                        <span className="text-[11px] font-semibold bg-indigo-50 text-indigo-700 px-2.5 py-0.5 rounded-full border border-indigo-100">
-                          📘 {subjectName}
+                        <span className="text-[11px] font-medium bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded">
+                          {subjectName}
                         </span>
                       )}
                       {topicName && (
-                        <span className="text-[11px] font-bold bg-purple-50 text-purple-700 px-2.5 py-0.5 rounded-full border border-purple-100">
-                          {q.topics?.icon || '📚'} {topicName}
+                        <span className="text-[11px] font-semibold bg-emerald-50 text-emerald-700 px-2.5 py-0.5 rounded border border-emerald-200">
+                          {topicName}
                         </span>
                       )}
                       {q.subtopic && (
                         <span className="text-[11px] font-medium bg-slate-50 text-slate-600 px-2 py-0.5 rounded border border-slate-200">
-                          📌 {q.subtopic}
+                          {q.subtopic}
                         </span>
                       )}
-                      <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${difficultyBadge(q.difficulty)}`}>
+                      <span className={`text-[11px] font-semibold px-2.5 py-0.5 rounded border ${difficultyBadge(q.difficulty)}`}>
                         {q.difficulty}
                       </span>
-                      <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${
+                      <span className={`text-[11px] font-semibold px-2.5 py-0.5 rounded border ${
                         q.status === 'Published'
                           ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                           : 'bg-slate-100 text-slate-600 border-slate-200'
                       }`}>
-                        {q.status === 'Published' ? '🟢 Published' : '⚪ Draft'}
+                        {q.status}
                       </span>
                     </div>
 
                     <div className="flex items-center gap-1.5">
                       <button
                         onClick={() => handleToggleStatus(q)}
-                        className={`text-xs px-3 py-1 rounded-lg font-bold border transition-all ${
+                        className={`text-xs px-3 py-1 rounded-md font-semibold border transition-colors ${
                           q.status === 'Published'
                             ? 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'
                             : 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
@@ -409,46 +395,44 @@ function AdminQuestionsContent() {
                           setEditingQuestion(q)
                           setModalOpen(true)
                         }}
-                        className="text-xs px-3 py-1 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 font-bold border border-indigo-200"
+                        className="text-xs px-3 py-1 rounded-md bg-slate-100 text-slate-800 hover:bg-slate-200 font-semibold border border-slate-200"
                       >
                         Edit
                       </button>
                       <button
                         onClick={() => promptDeleteQuestion(q)}
-                        className="text-xs px-3 py-1 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 font-bold border border-rose-200"
+                        className="text-xs px-3 py-1 rounded-md bg-red-50 text-red-700 hover:bg-red-100 font-semibold border border-red-200"
                       >
                         Delete
                       </button>
                     </div>
                   </div>
 
-                  {/* Question Text */}
-                  <p className="text-sm sm:text-base font-bold text-slate-900 mb-3 leading-relaxed">
+                  <p className="text-sm sm:text-base font-semibold text-slate-900 mb-3 leading-relaxed">
                     {q.question_text}
                   </p>
 
-                  {/* 4 Options Grid */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3">
                     {q.normalized_options.map((opt, oi) => {
                       const isCorrect = opt === q.resolved_correct_answer
                       return (
                         <div
                           key={oi}
-                          className={`px-3.5 py-2.5 rounded-xl text-xs border flex items-center justify-between ${
+                          className={`px-3.5 py-2.5 rounded-md text-xs border flex items-center justify-between ${
                             isCorrect
-                              ? 'border-emerald-300 bg-emerald-50/80 text-emerald-950 font-bold'
-                              : 'border-slate-200 bg-slate-50/70 text-slate-700'
+                              ? 'border-emerald-300 bg-emerald-50 text-emerald-950 font-semibold'
+                              : 'border-slate-200 bg-slate-50 text-slate-700'
                           }`}
                         >
                           <div>
-                            <span className="font-extrabold mr-2 text-slate-400">
+                            <span className="font-bold mr-2 text-slate-500">
                               {['A', 'B', 'C', 'D'][oi]}.
                             </span>
                             <span>{opt}</span>
                           </div>
                           {isCorrect && (
-                            <span className="text-[11px] font-extrabold text-emerald-700 bg-white px-2 py-0.5 rounded-full border border-emerald-200">
-                              ✓ Correct
+                            <span className="text-[11px] font-semibold text-emerald-700">
+                              Correct
                             </span>
                           )}
                         </div>
@@ -456,23 +440,22 @@ function AdminQuestionsContent() {
                     })}
                   </div>
 
-                  {/* Explanation & Author Footer */}
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-3 border-t border-slate-100 text-xs text-slate-500">
                     <div className="flex-1">
                       {q.resolved_explanation ? (
-                        <p className="text-amber-900 bg-amber-50/80 border-l-4 border-amber-500 px-3 py-1.5 rounded-r-lg">
-                          <b>💡 Explanation:</b> {q.resolved_explanation}
+                        <p className="text-slate-700 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-md">
+                          <strong className="text-slate-900">Explanation:</strong> {q.resolved_explanation}
                         </p>
                       ) : (
-                        <span className="italic text-slate-400">No explanation provided</span>
+                        <span className="text-slate-400">No explanation provided</span>
                       )}
                     </div>
-                    <div className="text-[11px] text-slate-400 shrink-0 sm:text-right">
+                    <div className="text-[11px] text-slate-500 shrink-0 sm:text-right">
                       Created by:{' '}
-                      <span className="font-bold text-slate-700">
+                      <span className="font-semibold text-slate-800">
                         {q.profiles?.name || q.profiles?.email || 'Instructor'}
                       </span>{' '}
-                      • {new Date(q.created_at).toLocaleDateString()}
+                      | {new Date(q.created_at).toLocaleDateString()}
                     </div>
                   </div>
                 </div>
@@ -480,9 +463,8 @@ function AdminQuestionsContent() {
             })}
           </div>
         )}
-      </div>
+      </main>
 
-      {/* Add / Edit Question Modal */}
       <QuestionFormModal
         isOpen={modalOpen}
         onClose={() => {
@@ -499,7 +481,6 @@ function AdminQuestionsContent() {
         defaultTopicId={topicFilter !== 'All' ? topicFilter : ''}
       />
 
-      {/* Delete Confirmation Modal */}
       <ConfirmModal
         isOpen={confirmState.isOpen}
         title={confirmState.title}
@@ -519,4 +500,3 @@ export default function AdminQuestionsPage() {
     </ProtectedRoute>
   )
 }
-

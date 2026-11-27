@@ -25,11 +25,9 @@ function ClassDetailContent() {
         getClassQuizzes(classId),
       ])
       setCls(classData)
-      // Only show published quizzes to students
       const published = quizData.filter(q => q.is_published)
       setQuizzes(published)
 
-      // Check which quizzes student already attempted
       const attemptMap = {}
       for (const quiz of published) {
         const attempt = await getStudentAttemptForQuiz(quiz.id, user.id)
@@ -45,7 +43,7 @@ function ClassDetailContent() {
     <div className="page-container min-h-screen">
       <Navbar />
       <div className="flex items-center justify-center py-24">
-        <div className="w-10 h-10 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin"></div>
+        <div className="w-8 h-8 border-2 border-slate-200 border-t-blue-600 rounded-full animate-spin"></div>
       </div>
     </div>
   )
@@ -54,11 +52,11 @@ function ClassDetailContent() {
     <div className="page-container min-h-screen">
       <Navbar />
       <div className="text-center py-20 px-4">
-        <div className="card max-w-sm mx-auto p-8 border border-slate-200 bg-white shadow-xs">
-          <p className="text-4xl mb-3">❌</p>
-          <p className="text-base font-bold text-slate-800">Class not found</p>
-          <button onClick={() => router.push('/student/classes')} className="btn-primary mt-4 text-xs px-6 py-2.5 font-bold">
-            ← Back to Classes
+        <div className="card max-w-sm mx-auto p-8 border border-slate-200 bg-white rounded-lg">
+          <p className="text-base font-bold text-slate-900">Class not found</p>
+          <p className="text-xs text-slate-500 mt-1">This class may have been removed or you may not have access.</p>
+          <button onClick={() => router.push('/student/classes')} className="btn-primary mt-4 text-xs px-5 py-2.5 font-semibold">
+            Back to Classes
           </button>
         </div>
       </div>
@@ -68,72 +66,67 @@ function ClassDetailContent() {
   return (
     <div className="page-container min-h-screen">
       <Navbar />
-      <div className="max-w-4xl mx-auto px-4 py-8">
-        {/* Class Header */}
-        <div className="card mb-6 fade-in border border-slate-200 bg-white shadow-xs p-6">
-          <div className="flex items-center gap-4 mb-3">
-            <div className="w-14 h-14 rounded-2xl bg-purple-50 border border-purple-100 flex items-center justify-center text-2xl shadow-xs shrink-0">
-              🏫
-            </div>
-            <div>
-              <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">{cls.class_name}</h1>
-              <p className="text-slate-500 text-xs sm:text-sm mt-0.5">
-                Instructor: <span className="font-semibold text-slate-700">{cls.profiles?.name || 'Unknown'}</span> • Code: <span className="font-mono font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-100">{cls.class_code}</span>
-              </p>
-            </div>
+      <main className="max-w-4xl mx-auto px-4 py-8">
+        <div className="card mb-6 border border-slate-200 bg-white p-6 rounded-lg">
+          <div className="flex items-center gap-2 mb-1.5">
+            <span className="font-mono text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+              {cls.class_code}
+            </span>
+            <span className="text-xs text-slate-500">
+              Instructor: <strong className="text-slate-700">{cls.profiles?.name || 'Instructor'}</strong>
+            </span>
           </div>
-          {cls.description && <p className="text-slate-600 text-xs sm:text-sm border-t border-slate-100 pt-3 mt-3">{cls.description}</p>}
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">{cls.class_name}</h1>
+          {cls.description && (
+            <p className="text-slate-600 text-xs sm:text-sm border-t border-slate-100 pt-3 mt-3">{cls.description}</p>
+          )}
         </div>
 
-        {/* Quizzes List */}
-        <div className="mb-4 fade-in">
-          <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-            <span>📝</span> Assigned Classroom Quizzes ({quizzes.length})
+        <div className="mb-4">
+          <h2 className="text-base font-bold text-slate-900">
+            Assigned Classroom Quizzes ({quizzes.length})
           </h2>
         </div>
 
         {quizzes.length === 0 ? (
-          <div className="card text-center py-12 bg-white border border-slate-200">
-            <div className="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center text-2xl mx-auto mb-2.5">
-              📭
-            </div>
-            <p className="text-sm font-bold text-slate-800">No quizzes available yet</p>
-            <p className="text-slate-400 text-xs mt-0.5">Your teacher has not published any quizzes for this class yet.</p>
+          <div className="card text-center py-12 bg-white border border-slate-200 rounded-lg">
+            <p className="text-sm font-bold text-slate-900">No quizzes assigned yet</p>
+            <p className="text-slate-500 text-xs mt-1">Your instructor has not published any quizzes for this class yet.</p>
           </div>
         ) : (
-          <div className="space-y-3 stagger">
+          <div className="space-y-3">
             {quizzes.map(quiz => {
               const attempt = attempts[quiz.id]
               return (
-                <div key={quiz.id} className="card-hover bg-white border border-slate-200 p-5 rounded-2xl">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-4">
-                      <div className={`w-12 h-12 rounded-2xl flex items-center justify-center text-xl shrink-0 ${
-                        attempt ? 'bg-emerald-50 text-emerald-600 border border-emerald-100' : 'bg-indigo-50 text-indigo-600 border border-indigo-100'
-                      }`}>
-                        {attempt ? '✅' : '📝'}
-                      </div>
-                      <div>
+                <div key={quiz.id} className="card bg-white border border-slate-200 p-5 rounded-lg">
+                  <div className="flex items-center justify-between gap-4">
+                    <div>
+                      <div className="flex items-center gap-2 mb-1">
                         <h3 className="font-bold text-slate-900 text-base">{quiz.title}</h3>
-                        <p className="text-slate-500 text-xs mt-0.5">
-                          {quiz.topic} • <span className="font-semibold">{quiz.difficulty}</span> • ⏱️ {quiz.timer_minutes} mins
-                        </p>
+                        <span className={`text-[11px] font-semibold px-2 py-0.5 rounded ${
+                          attempt ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-700'
+                        }`}>
+                          {attempt ? 'Completed' : 'Pending'}
+                        </span>
                       </div>
+                      <p className="text-slate-600 text-xs">
+                        {quiz.topic} | <span className="font-medium">{quiz.difficulty}</span> | {quiz.timer_minutes} mins
+                      </p>
                     </div>
-                    <div className="text-right">
+                    <div className="text-right shrink-0">
                       {attempt ? (
                         <div>
-                          <p className={`text-xl font-extrabold ${
-                            attempt.percentage >= 70 ? 'text-emerald-600' : attempt.percentage >= 40 ? 'text-amber-600' : 'text-rose-600'
+                          <p className={`text-lg font-bold ${
+                            attempt.percentage >= 70 ? 'text-emerald-700' : attempt.percentage >= 40 ? 'text-amber-600' : 'text-red-600'
                           }`}>{attempt.percentage}%</p>
-                          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Completed</p>
+                          <p className="text-[11px] text-slate-500">Score</p>
                         </div>
                       ) : (
                         <button
                           onClick={() => router.push(`/student/classes/${classId}/quiz/${quiz.id}`)}
-                          className="btn-primary text-xs px-5 py-2.5 font-bold"
+                          className="btn-primary text-xs px-5 py-2.5 font-semibold"
                         >
-                          Start Exam →
+                          Start Exam
                         </button>
                       )}
                     </div>
@@ -144,11 +137,13 @@ function ClassDetailContent() {
           </div>
         )}
 
-        <button onClick={() => router.push('/student/classes')}
-          className="btn-secondary w-full py-3 mt-6 text-xs sm:text-sm font-bold">
-          ← Back to All Classes
+        <button
+          onClick={() => router.push('/student/classes')}
+          className="btn-secondary w-full py-2.5 mt-6 text-xs sm:text-sm font-semibold"
+        >
+          Back to All Classes
         </button>
-      </div>
+      </main>
     </div>
   )
 }

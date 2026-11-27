@@ -2,10 +2,6 @@
 import { useState, useEffect } from 'react'
 import YouTubePlayer, { validateOptionalYouTubeUrl } from './YouTubePlayer'
 
-/**
- * Reusable form for adding or editing a single learning step inside a Manual Course Roadmap.
- * Includes live YouTube URL validation and instant embedded video preview.
- */
 export default function RoadmapStepForm({
   initialStep = null,
   stepNumber = 1,
@@ -74,45 +70,45 @@ export default function RoadmapStepForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-slate-50/90 border border-indigo-200/80 rounded-2xl p-4 sm:p-5 space-y-4 fade-in"
+      className="bg-slate-50 border border-slate-200 rounded-lg p-4 sm:p-5 space-y-4"
     >
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="w-7 h-7 rounded-lg bg-indigo-600 text-white text-xs font-extrabold flex items-center justify-center">
+          <span className="w-6 h-6 rounded bg-slate-800 text-white text-xs font-bold flex items-center justify-center">
             {stepNumber}
           </span>
-          <h4 className="text-sm font-extrabold text-slate-900">
-            {initialStep ? `Edit Step #${stepNumber}` : `Add Learning Step #${stepNumber}`}
+          <h4 className="text-sm font-bold text-slate-900">
+            {initialStep ? `Edit Lesson ${stepNumber}` : `Add Lesson ${stepNumber}`}
           </h4>
         </div>
         {onCancel && (
           <button
             type="button"
             onClick={onCancel}
-            className="text-xs font-bold text-slate-400 hover:text-slate-700"
+            className="text-xs font-medium text-slate-500 hover:text-slate-800"
           >
-            ✕ Cancel
+            Cancel
           </button>
         )}
       </div>
 
       {error && (
-        <div className="bg-rose-50 border border-rose-200 text-rose-700 rounded-xl p-3 text-xs font-bold flex items-center justify-between">
-          <span>⚠️ {error}</span>
-          <button type="button" onClick={() => setError('')} className="ml-2">
-            ✕
+        <div className="bg-red-50 border border-red-200 text-red-700 rounded-md p-3 text-xs font-medium flex items-center justify-between">
+          <span>{error}</span>
+          <button type="button" onClick={() => setError('')} className="ml-2 font-bold">
+            Close
           </button>
         </div>
       )}
 
       <div>
-        <label className="block text-xs font-bold text-slate-700 mb-1">
-          Step Title *
+        <label className="block text-xs font-semibold text-slate-700 mb-1">
+          Lesson Title (Required)
         </label>
         <input
           type="text"
-          className="input text-xs sm:text-sm bg-white"
-          placeholder="e.g. Step 1: Introduction to HTML & Webpage Structure"
+          className="input text-sm bg-white"
+          placeholder="e.g. Lesson 1: Introduction to HTML and Document Structure"
           value={title}
           onChange={e => setTitle(e.target.value)}
           required
@@ -120,12 +116,12 @@ export default function RoadmapStepForm({
       </div>
 
       <div>
-        <label className="block text-xs font-bold text-slate-700 mb-1">
-          Step Description / Lesson Instructions *
+        <label className="block text-xs font-semibold text-slate-700 mb-1">
+          Lesson Notes and Instructions (Required)
         </label>
         <textarea
-          className="input text-xs sm:text-sm min-h-[90px] bg-white"
-          placeholder="Explain what students will learn in this step, key concepts to focus on, and any practice instructions..."
+          className="input text-sm min-h-[90px] bg-white"
+          placeholder="Write the lesson summary, reading notes, and exercises for this step..."
           value={description}
           onChange={e => setDescription(e.target.value)}
           required
@@ -134,25 +130,25 @@ export default function RoadmapStepForm({
 
       <div>
         <div className="flex items-center justify-between mb-1">
-          <label className="block text-xs font-bold text-slate-700">
-            YouTube Video URL <span className="text-slate-400 font-normal">(Optional — embeds inside student lesson)</span>
+          <label className="block text-xs font-semibold text-slate-700">
+            YouTube Video URL (Optional, plays inside lesson page)
           </label>
           {youtubeUrl.trim() && (
             <span
-              className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${
+              className={`text-[11px] font-semibold px-2 py-0.5 rounded border ${
                 ytValidation.isValid
-                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                  : 'bg-rose-50 text-rose-700 border-rose-200'
+                  ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                  : 'bg-red-50 text-red-800 border-red-200'
               }`}
             >
-              {ytValidation.isValid ? '✓ Valid YouTube URL' : '✕ Invalid URL Format'}
+              {ytValidation.isValid ? 'Valid YouTube URL' : 'Invalid URL format'}
             </span>
           )}
         </div>
         <div className="flex flex-col sm:flex-row gap-2">
           <input
             type="text"
-            className="input text-xs sm:text-sm bg-white flex-1"
+            className="input text-sm bg-white flex-1"
             placeholder="https://www.youtube.com/watch?v=... or https://youtu.be/..."
             value={youtubeUrl}
             onChange={e => {
@@ -164,37 +160,33 @@ export default function RoadmapStepForm({
             <button
               type="button"
               onClick={() => setShowPreview(!showPreview)}
-              className="btn-secondary text-xs px-3.5 py-2 font-bold shrink-0"
+              className="btn-secondary text-xs px-3.5 py-2 shrink-0"
             >
-              {showPreview ? '🙈 Hide Preview' : '▶️ Preview Embed'}
+              {showPreview ? 'Hide Preview' : 'Preview Video'}
             </button>
           )}
         </div>
-        <p className="text-[11px] text-slate-400 mt-1">
-          Supported: <code className="bg-white px-1 py-0.5 rounded border">youtube.com/watch?v=ID</code>,{' '}
-          <code className="bg-white px-1 py-0.5 rounded border">youtu.be/ID</code>,{' '}
-          <code className="bg-white px-1 py-0.5 rounded border">youtube.com/shorts/ID</code>, or{' '}
-          <code className="bg-white px-1 py-0.5 rounded border">youtube.com/embed/ID</code>
+        <p className="text-[11px] text-slate-500 mt-1">
+          Supported formats: youtube.com/watch?v=ID, youtu.be/ID, youtube.com/shorts/ID, youtube.com/embed/ID
         </p>
       </div>
 
-      {/* Live Embedded Player Preview for Teacher */}
       {showPreview && youtubeUrl.trim() && ytValidation.isValid && (
         <div className="pt-2">
-          <p className="text-xs font-bold text-slate-700 mb-2">
-            🎬 Embedded Video Preview (as students will see it):
+          <p className="text-xs font-semibold text-slate-700 mb-2">
+            Embedded Video Preview:
           </p>
-          <YouTubePlayer url={youtubeUrl} title={title || 'Step preview video'} />
+          <YouTubePlayer url={youtubeUrl} title={title || 'Lesson preview video'} />
         </div>
       )}
 
-      <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200/70">
+      <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200">
         {onCancel && (
           <button
             type="button"
             onClick={onCancel}
             disabled={saving}
-            className="btn-secondary text-xs px-4 py-2 font-bold"
+            className="btn-secondary text-xs px-4 py-2"
           >
             Cancel
           </button>
@@ -202,7 +194,7 @@ export default function RoadmapStepForm({
         <button
           type="submit"
           disabled={saving}
-          className="btn-primary text-xs px-5 py-2.5 font-bold"
+          className="btn-primary text-xs px-5 py-2"
         >
           {saving ? 'Saving...' : submitLabel}
         </button>

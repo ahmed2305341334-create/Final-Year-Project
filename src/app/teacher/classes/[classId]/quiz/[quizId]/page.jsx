@@ -20,7 +20,6 @@ function QuizDetailContent() {
   const [loading, setLoading] = useState(true)
   const [tab, setTab] = useState('questions')
 
-  // Editing state
   const [editingId, setEditingId] = useState(null)
   const [editForm, setEditForm] = useState(null)
   const [saving, setSaving] = useState(false)
@@ -63,7 +62,6 @@ function QuizDetailContent() {
     router.push(`/teacher/classes/${classId}`)
   }
 
-  // ── Question editing ──
   function startEdit(q) {
     setEditingId(q.id)
     setEditForm({
@@ -123,7 +121,7 @@ function QuizDetailContent() {
 
   if (loading) return (
     <div className="page-container min-h-screen flex items-center justify-center">
-      <div className="w-10 h-10 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin"></div>
+      <div className="w-8 h-8 border-2 border-slate-200 border-t-blue-600 rounded-full animate-spin"></div>
     </div>
   )
 
@@ -136,97 +134,98 @@ function QuizDetailContent() {
   return (
     <div className="page-container min-h-screen">
       <Navbar />
-      <div className="max-w-4xl mx-auto px-4 py-8">
-        <button onClick={() => router.push(`/teacher/classes/${classId}`)} className="text-slate-500 hover:text-indigo-600 text-xs font-bold mb-4 inline-block transition-colors">
-          ← Back to {cls?.class_name}
+      <main className="max-w-4xl mx-auto px-4 py-8">
+        <button onClick={() => router.push(`/teacher/classes/${classId}`)} className="text-slate-600 hover:text-slate-900 text-xs font-semibold mb-4 inline-block">
+          Back to {cls?.class_name}
         </button>
 
-        {/* Quiz Header */}
-        <div className="card mb-6 fade-in bg-white border border-slate-200 shadow-xs p-6">
+        <div className="card mb-6 bg-white border border-slate-200 p-6 rounded-lg">
           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
             <div>
-              <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">{quiz.title}</h1>
-              <p className="text-slate-500 text-xs sm:text-sm mt-1">
-                {quiz.topic}{quiz.subtopic ? ` → ${quiz.subtopic}` : ''} • <span className="font-semibold">{quiz.difficulty}</span> • ⏱️ {quiz.timer_minutes} mins
+              <h1 className="text-2xl font-bold text-slate-900 tracking-tight">{quiz.title}</h1>
+              <p className="text-slate-600 text-xs sm:text-sm mt-1">
+                {quiz.topic}{quiz.subtopic ? ` (${quiz.subtopic})` : ''} | <span className="font-semibold">{quiz.difficulty}</span> | {quiz.timer_minutes} mins
               </p>
               <div className="flex gap-2 mt-3 items-center">
                 <span className={quiz.is_published ? 'badge-success' : 'badge-admin'}>
-                  {quiz.is_published ? '🟢 Published Live' : '⚪ Draft (Unpublished)'}
+                  {quiz.is_published ? 'Published Live' : 'Draft (Unpublished)'}
                 </span>
-                <span className="text-xs text-slate-400 font-semibold">• {questions.length} questions</span>
+                <span className="text-xs text-slate-500 font-medium">| {questions.length} questions</span>
               </div>
             </div>
             <div className="flex gap-2 shrink-0">
-              <button onClick={handlePublishToggle} className={quiz.is_published ? 'btn-secondary text-xs px-4 py-2 font-bold' : 'btn-success text-xs px-4 py-2 font-bold'}>
-                {quiz.is_published ? 'Unpublish' : '🚀 Publish Live'}
+              <button onClick={handlePublishToggle} className={quiz.is_published ? 'btn-secondary text-xs px-4 py-2 font-semibold' : 'btn-primary text-xs px-4 py-2 font-semibold'}>
+                {quiz.is_published ? 'Unpublish' : 'Publish Live'}
               </button>
-              <button onClick={handleDeleteQuiz} className="btn-danger text-xs px-4 py-2 font-bold">Delete</button>
+              <button onClick={handleDeleteQuiz} className="btn-danger text-xs px-4 py-2 font-semibold">Delete</button>
             </div>
           </div>
         </div>
 
-        {/* Stats */}
-        <div className="grid grid-cols-3 gap-4 mb-6 stagger">
+        <div className="grid grid-cols-3 gap-4 mb-6">
           <div className="stat-card">
-            <p className="text-2xl sm:text-3xl font-extrabold text-indigo-600">{questions.length}</p>
-            <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mt-0.5">Questions</p>
+            <p className="text-2xl font-bold text-slate-900">{questions.length}</p>
+            <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mt-0.5">Questions</p>
           </div>
           <div className="stat-card">
-            <p className="text-2xl sm:text-3xl font-extrabold text-emerald-600">{attempts.length}</p>
-            <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mt-0.5">Submissions</p>
+            <p className="text-2xl font-bold text-slate-900">{attempts.length}</p>
+            <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mt-0.5">Submissions</p>
           </div>
           <div className="stat-card">
-            <p className="text-2xl sm:text-3xl font-extrabold text-purple-600">{avgScore}%</p>
-            <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mt-0.5">Class Average</p>
+            <p className="text-2xl font-bold text-emerald-700">{avgScore}%</p>
+            <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mt-0.5">Class Average</p>
           </div>
         </div>
 
-        {/* Tabs */}
         <div className="flex gap-2 mb-5 border-b border-slate-200 pb-2">
           {['questions', 'results'].map(t => (
-            <button key={t} onClick={() => setTab(t)}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-                tab === t 
-                  ? 'bg-indigo-600 text-white shadow-xs' 
+            <button
+              key={t}
+              onClick={() => setTab(t)}
+              className={`px-4 py-2 rounded-md text-xs font-semibold transition-colors ${
+                tab === t
+                  ? 'bg-slate-900 text-white'
                   : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-              }`}>
-              {t === 'questions' ? `📝 Questions (${questions.length})` : `📊 Results & Submissions (${attempts.length})`}
+              }`}
+            >
+              {t === 'questions' ? `Questions (${questions.length})` : `Results and Submissions (${attempts.length})`}
             </button>
           ))}
         </div>
 
-        {/* Questions Tab */}
         {tab === 'questions' && (
           <div>
             {questions.length === 0 ? (
-              <div className="card text-center py-12 bg-white border border-slate-200">
-                <p className="text-4xl mb-3">📝</p>
-                <p className="text-slate-400 text-sm">No questions in this quiz</p>
+              <div className="card text-center py-12 bg-white border border-slate-200 rounded-lg">
+                <p className="text-slate-500 text-sm">No questions in this quiz.</p>
               </div>
             ) : (
-              <div className="space-y-4 stagger">
+              <div className="space-y-4">
                 {questions.map((q, idx) => (
-                  <div key={q.id} className="card bg-white border border-slate-200 p-5 rounded-2xl shadow-xs">
+                  <div key={q.id} className="card bg-white border border-slate-200 p-5 rounded-lg">
                     {editingId === q.id ? (
-                      /* ── Edit Mode ── */
-                      <div className="space-y-4 fade-in">
+                      <div className="space-y-4">
                         <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-                          <span className="text-xs font-bold text-indigo-600 uppercase tracking-wider">Editing Question #{idx + 1}</span>
+                          <span className="text-xs font-bold text-emerald-700 uppercase tracking-wider">Editing Question #{idx + 1}</span>
                           <div className="flex gap-2">
-                            <button onClick={handleSaveEdit} disabled={saving}
-                              className="text-xs px-4 py-1.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-500 font-bold transition-all shadow-xs">
-                              {saving ? 'Saving...' : '✓ Save Changes'}
+                            <button
+                              onClick={handleSaveEdit}
+                              disabled={saving}
+                              className="text-xs px-4 py-1.5 rounded-md bg-blue-600 text-white hover:bg-emerald-800 font-semibold transition-colors"
+                            >
+                              {saving ? 'Saving...' : 'Save Changes'}
                             </button>
-                            <button onClick={cancelEdit}
-                              className="text-xs px-4 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 font-semibold transition-all">
+                            <button
+                              onClick={cancelEdit}
+                              className="text-xs px-4 py-1.5 rounded-md bg-slate-100 text-slate-700 hover:bg-slate-200 font-semibold transition-colors"
+                            >
                               Cancel
                             </button>
                           </div>
                         </div>
 
-                        {/* Question text */}
                         <div>
-                          <label className="block text-xs font-bold text-slate-700 mb-1">Question Prompt</label>
+                          <label className="block text-xs font-semibold text-slate-700 mb-1">Question Prompt</label>
                           <textarea
                             className="input text-xs min-h-[70px]"
                             value={editForm.question_text}
@@ -234,9 +233,8 @@ function QuizDetailContent() {
                           />
                         </div>
 
-                        {/* Options */}
                         <div>
-                          <label className="block text-xs font-bold text-slate-700 mb-1.5">Options (select radio for correct answer)</label>
+                          <label className="block text-xs font-semibold text-slate-700 mb-1.5">Options (select radio for correct answer)</label>
                           <div className="space-y-2">
                             {editForm.options.map((opt, oi) => (
                               <div key={oi} className="flex items-center gap-2">
@@ -245,7 +243,7 @@ function QuizDetailContent() {
                                   name="correct_answer"
                                   checked={editForm.correct_answer === opt}
                                   onChange={() => updateEditField('correct_answer', opt)}
-                                  className="w-4 h-4 accent-emerald-600 cursor-pointer"
+                                  className="w-4 h-4 accent-blue-600 cursor-pointer"
                                 />
                                 <input
                                   className="input text-xs flex-1 py-1.5"
@@ -254,16 +252,15 @@ function QuizDetailContent() {
                                   placeholder={`Option ${String.fromCharCode(65 + oi)}`}
                                 />
                                 {editForm.correct_answer === opt && (
-                                  <span className="text-xs text-emerald-700 font-bold whitespace-nowrap bg-emerald-50 px-2 py-0.5 rounded">✓ Correct</span>
+                                  <span className="text-xs text-emerald-700 font-semibold whitespace-nowrap bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">Correct</span>
                                 )}
                               </div>
                             ))}
                           </div>
                         </div>
 
-                        {/* Explanation */}
                         <div>
-                          <label className="block text-xs font-bold text-slate-700 mb-1">Explanation</label>
+                          <label className="block text-xs font-semibold text-slate-700 mb-1">Explanation</label>
                           <textarea
                             className="input text-xs min-h-[50px]"
                             value={editForm.explanation}
@@ -272,9 +269,8 @@ function QuizDetailContent() {
                           />
                         </div>
 
-                        {/* Subtopic */}
                         <div>
-                          <label className="block text-xs font-bold text-slate-700 mb-1">Subtopic Tag</label>
+                          <label className="block text-xs font-semibold text-slate-700 mb-1">Subtopic Tag</label>
                           <input
                             className="input text-xs py-1.5"
                             value={editForm.subtopic}
@@ -284,47 +280,48 @@ function QuizDetailContent() {
                         </div>
                       </div>
                     ) : (
-                      /* ── View Mode ── */
                       <div>
                         <div className="flex items-start justify-between mb-3">
                           <div className="flex items-start gap-3 flex-1">
-                            <span className="flex-shrink-0 w-7 h-7 rounded-lg bg-indigo-50 border border-indigo-100 text-indigo-700 flex items-center justify-center text-xs font-bold">
+                            <span className="flex-shrink-0 w-7 h-7 rounded bg-slate-100 border border-slate-200 text-slate-800 flex items-center justify-center text-xs font-bold">
                               {idx + 1}
                             </span>
-                            <p className="text-sm font-bold text-slate-900 leading-relaxed pt-0.5">{q.question_text}</p>
+                            <p className="text-sm font-semibold text-slate-900 leading-relaxed pt-0.5">{q.question_text}</p>
                           </div>
                           <div className="flex gap-1.5 ml-3 flex-shrink-0">
-                            <button onClick={() => startEdit(q)}
-                              className="text-xs px-3 py-1 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 font-bold border border-indigo-200 transition-all">
+                            <button
+                              onClick={() => startEdit(q)}
+                              className="text-xs px-3 py-1 rounded bg-slate-100 text-slate-700 hover:bg-slate-200 font-semibold border border-slate-200"
+                            >
                               Edit
                             </button>
-                            <button onClick={() => handleDeleteQuestion(q.id)}
-                              className="text-xs px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 font-bold border border-rose-200 transition-all">
-                              Del
+                            <button
+                              onClick={() => handleDeleteQuestion(q.id)}
+                              className="text-xs px-2.5 py-1 rounded bg-red-50 text-red-700 hover:bg-red-100 font-semibold border border-red-200"
+                            >
+                              Delete
                             </button>
                           </div>
                         </div>
 
-                        {/* Options display */}
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:ml-10 ml-0">
                           {q.options?.map((opt, oi) => (
-                            <div key={oi} className={`px-3 py-2 rounded-xl text-xs border ${
+                            <div key={oi} className={`px-3 py-2 rounded-md text-xs border ${
                               opt === q.correct_answer
-                                ? 'border-emerald-300 bg-emerald-50 text-emerald-950 font-bold'
-                                : 'border-slate-200 bg-slate-50 text-slate-600'
+                                ? 'border-emerald-300 bg-emerald-50 text-emerald-950 font-semibold'
+                                : 'border-slate-200 bg-slate-50 text-slate-700'
                             }`}>
-                              <span className="font-bold mr-2 text-slate-400">{String.fromCharCode(65 + oi)}.</span>
+                              <span className="font-semibold mr-2 text-slate-500">{String.fromCharCode(65 + oi)}.</span>
                               {opt}
-                              {opt === q.correct_answer && <span className="ml-1 text-emerald-700">✓</span>}
+                              {opt === q.correct_answer && <span className="ml-1.5 text-emerald-700 font-semibold">(Correct)</span>}
                             </div>
                           ))}
                         </div>
 
-                        {/* Explanation & subtopic */}
                         {(q.explanation || q.subtopic) && (
                           <div className="sm:ml-10 ml-0 mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500 pt-2 border-t border-slate-100">
-                            {q.explanation && <p className="truncate max-w-md" title={q.explanation}>💡 {q.explanation}</p>}
-                            {q.subtopic && <p>📌 {q.subtopic}</p>}
+                            {q.explanation && <p className="truncate max-w-md" title={q.explanation}><strong className="text-slate-700">Explanation:</strong> {q.explanation}</p>}
+                            {q.subtopic && <p><strong className="text-slate-700">Topic:</strong> {q.subtopic}</p>}
                           </div>
                         )}
                       </div>
@@ -336,17 +333,14 @@ function QuizDetailContent() {
           </div>
         )}
 
-        {/* Results Tab */}
         {tab === 'results' && (
           <div className="space-y-6">
             {attempts.length === 0 ? (
-              <div className="card text-center py-12 bg-white border border-slate-200">
-                <p className="text-4xl mb-3">📊</p>
-                <p className="text-slate-500 text-sm font-medium">{quiz.is_published ? 'No student submissions yet. Students can now take this quiz in their class view.' : 'Publish this quiz to allow students to take it.'}</p>
+              <div className="card text-center py-12 bg-white border border-slate-200 rounded-lg">
+                <p className="text-slate-500 text-sm">{quiz.is_published ? 'No student submissions yet. Students can take this quiz from their classroom portal.' : 'Publish this quiz to allow students to take it.'}</p>
               </div>
             ) : (
               <>
-                {/* ── Class-Wide Analytics Summary ── */}
                 {(() => {
                   const strongMap = {}
                   const weakMap = {}
@@ -374,71 +368,69 @@ function QuizDetailContent() {
                   const total = attempts.length
 
                   return (
-                    <div className="card bg-white border border-slate-200 p-6 rounded-2xl shadow-xs fade-in">
-                      <h2 className="text-base font-bold text-slate-900 mb-4 flex items-center gap-2">
-                        <span>📈</span> Cohort Performance Distribution
+                    <div className="card bg-white border border-slate-200 p-6 rounded-lg">
+                      <h2 className="text-base font-bold text-slate-900 mb-4">
+                        Cohort Performance Distribution
                       </h2>
 
-                      {/* Score Distribution */}
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
-                        <div className="bg-emerald-50/70 border border-emerald-100 rounded-xl p-3 text-center">
-                          <p className="text-2xl font-extrabold text-emerald-600">{scoreRanges.excellent}</p>
-                          <p className="text-[11px] font-bold text-emerald-800 uppercase tracking-wider mt-0.5">≥80% Excellent</p>
+                        <div className="bg-slate-50 border border-slate-200 rounded-md p-3 text-center">
+                          <p className="text-2xl font-bold text-emerald-700">{scoreRanges.excellent}</p>
+                          <p className="text-[11px] font-semibold text-slate-600 uppercase tracking-wider mt-0.5">80%+ Excellent</p>
                           <div className="w-full bg-slate-200 rounded-full h-1.5 mt-2 overflow-hidden">
-                            <div className="bg-emerald-500 h-1.5 rounded-full transition-all" style={{ width: `${total ? (scoreRanges.excellent/total)*100 : 0}%` }} />
+                            <div className="bg-emerald-600 h-1.5 rounded-full" style={{ width: `${total ? (scoreRanges.excellent/total)*100 : 0}%` }} />
                           </div>
                         </div>
-                        <div className="bg-indigo-50/70 border border-indigo-100 rounded-xl p-3 text-center">
-                          <p className="text-2xl font-extrabold text-indigo-600">{scoreRanges.good}</p>
-                          <p className="text-[11px] font-bold text-indigo-800 uppercase tracking-wider mt-0.5">60-79% Good</p>
+                        <div className="bg-slate-50 border border-slate-200 rounded-md p-3 text-center">
+                          <p className="text-2xl font-bold text-slate-900">{scoreRanges.good}</p>
+                          <p className="text-[11px] font-semibold text-slate-600 uppercase tracking-wider mt-0.5">60-79% Good</p>
                           <div className="w-full bg-slate-200 rounded-full h-1.5 mt-2 overflow-hidden">
-                            <div className="bg-indigo-500 h-1.5 rounded-full transition-all" style={{ width: `${total ? (scoreRanges.good/total)*100 : 0}%` }} />
+                            <div className="bg-emerald-500 h-1.5 rounded-full" style={{ width: `${total ? (scoreRanges.good/total)*100 : 0}%` }} />
                           </div>
                         </div>
-                        <div className="bg-amber-50/70 border border-amber-100 rounded-xl p-3 text-center">
-                          <p className="text-2xl font-extrabold text-amber-600">{scoreRanges.average}</p>
-                          <p className="text-[11px] font-bold text-amber-800 uppercase tracking-wider mt-0.5">40-59% Average</p>
+                        <div className="bg-slate-50 border border-slate-200 rounded-md p-3 text-center">
+                          <p className="text-2xl font-bold text-amber-600">{scoreRanges.average}</p>
+                          <p className="text-[11px] font-semibold text-slate-600 uppercase tracking-wider mt-0.5">40-59% Average</p>
                           <div className="w-full bg-slate-200 rounded-full h-1.5 mt-2 overflow-hidden">
-                            <div className="bg-amber-500 h-1.5 rounded-full transition-all" style={{ width: `${total ? (scoreRanges.average/total)*100 : 0}%` }} />
+                            <div className="bg-amber-500 h-1.5 rounded-full" style={{ width: `${total ? (scoreRanges.average/total)*100 : 0}%` }} />
                           </div>
                         </div>
-                        <div className="bg-rose-50/70 border border-rose-100 rounded-xl p-3 text-center">
-                          <p className="text-2xl font-extrabold text-rose-600">{scoreRanges.poor}</p>
-                          <p className="text-[11px] font-bold text-rose-800 uppercase tracking-wider mt-0.5">&lt;40% Needs Help</p>
+                        <div className="bg-slate-50 border border-slate-200 rounded-md p-3 text-center">
+                          <p className="text-2xl font-bold text-red-600">{scoreRanges.poor}</p>
+                          <p className="text-[11px] font-semibold text-slate-600 uppercase tracking-wider mt-0.5">Below 40%</p>
                           <div className="w-full bg-slate-200 rounded-full h-1.5 mt-2 overflow-hidden">
-                            <div className="bg-rose-500 h-1.5 rounded-full transition-all" style={{ width: `${total ? (scoreRanges.poor/total)*100 : 0}%` }} />
+                            <div className="bg-red-500 h-1.5 rounded-full" style={{ width: `${total ? (scoreRanges.poor/total)*100 : 0}%` }} />
                           </div>
                         </div>
                       </div>
 
-                      {/* Top Strong & Weak Areas across all students */}
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div className="bg-emerald-50/60 border border-emerald-200 rounded-2xl p-4">
-                          <h3 className="font-bold text-emerald-900 text-xs sm:text-sm mb-3 flex items-center justify-between">
-                            <span>💪 Class Strong Areas</span>
-                            <span className="text-[10px] text-emerald-700/80 font-normal">Most Frequent</span>
+                        <div className="bg-slate-50 border border-slate-200 rounded-md p-4">
+                          <h3 className="font-bold text-slate-900 text-xs sm:text-sm mb-3 flex items-center justify-between">
+                            <span>Class Strong Areas</span>
+                            <span className="text-[10px] text-slate-500 font-normal">Most Frequent</span>
                           </h3>
                           {topStrong.length > 0 ? topStrong.map(([name, count], i) => (
-                            <div key={i} className="flex items-center justify-between py-1.5 border-b border-emerald-100 last:border-0">
-                              <span className="text-xs font-semibold text-emerald-950">{name}</span>
-                              <span className="text-xs text-emerald-700 font-extrabold">{count}/{total}</span>
+                            <div key={i} className="flex items-center justify-between py-1.5 border-b border-slate-200 last:border-0">
+                              <span className="text-xs font-medium text-slate-900">{name}</span>
+                              <span className="text-xs text-emerald-700 font-semibold">{count}/{total}</span>
                             </div>
                           )) : (
-                            <p className="text-xs text-slate-400 italic">No strong area data yet</p>
+                            <p className="text-xs text-slate-500">No strong area data yet</p>
                           )}
                         </div>
-                        <div className="bg-rose-50/60 border border-rose-200 rounded-2xl p-4">
-                          <h3 className="font-bold text-rose-900 text-xs sm:text-sm mb-3 flex items-center justify-between">
-                            <span>📉 Class Weak Areas</span>
-                            <span className="text-[10px] text-rose-700/80 font-normal">Requires Review</span>
+                        <div className="bg-slate-50 border border-slate-200 rounded-md p-4">
+                          <h3 className="font-bold text-slate-900 text-xs sm:text-sm mb-3 flex items-center justify-between">
+                            <span>Class Weak Areas</span>
+                            <span className="text-[10px] text-slate-500 font-normal">Requires Review</span>
                           </h3>
                           {topWeak.length > 0 ? topWeak.map(([name, count], i) => (
-                            <div key={i} className="flex items-center justify-between py-1.5 border-b border-rose-100 last:border-0">
-                              <span className="text-xs font-semibold text-rose-950">{name}</span>
-                              <span className="text-xs text-rose-700 font-extrabold">{count}/{total}</span>
+                            <div key={i} className="flex items-center justify-between py-1.5 border-b border-slate-200 last:border-0">
+                              <span className="text-xs font-medium text-slate-900">{name}</span>
+                              <span className="text-xs text-red-700 font-semibold">{count}/{total}</span>
                             </div>
                           )) : (
-                            <p className="text-xs text-slate-400 italic">No weak area data yet</p>
+                            <p className="text-xs text-slate-500">No weak area data yet</p>
                           )}
                         </div>
                       </div>
@@ -446,79 +438,76 @@ function QuizDetailContent() {
                   )
                 })()}
 
-                {/* ── Per-Student Result Cards ── */}
                 <div>
-                  <h2 className="text-base font-bold text-slate-900 mb-3 flex items-center gap-2">
-                    <span>👥</span> Individual Student Submissions
+                  <h2 className="text-base font-bold text-slate-900 mb-3">
+                    Individual Student Submissions
                   </h2>
-                  <div className="space-y-3 stagger">
+                  <div className="space-y-3">
                     {attempts.map(att => {
                       const strong = att.strong_areas || []
                       const weak = att.weak_areas || []
                       return (
-                        <div key={att.id} className="card bg-white border border-slate-200 p-5 rounded-2xl shadow-xs">
+                        <div key={att.id} className="card bg-white border border-slate-200 p-5 rounded-lg">
                           <div className="flex items-start justify-between mb-3">
                             <div className="flex items-center gap-3">
-                              <div className="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-100 text-indigo-700 flex items-center justify-center text-xs font-bold shrink-0">
-                                {att.profiles?.name?.charAt(0)?.toUpperCase() || '?'}
+                              <div className="w-9 h-9 rounded bg-slate-100 border border-slate-200 text-slate-800 flex items-center justify-center text-xs font-bold shrink-0">
+                                {att.profiles?.name?.charAt(0)?.toUpperCase() || 'S'}
                               </div>
                               <div>
-                                <p className="font-bold text-slate-900 text-sm">{att.profiles?.name || 'Unknown'}</p>
-                                <p className="text-xs text-slate-400">{att.profiles?.email} • {new Date(att.submitted_at).toLocaleDateString()}</p>
+                                <p className="font-bold text-slate-900 text-sm">{att.profiles?.name || 'Student'}</p>
+                                <p className="text-xs text-slate-500">{att.profiles?.email} | {new Date(att.submitted_at).toLocaleDateString()}</p>
                               </div>
                             </div>
                             <div className="flex items-center gap-3">
                               <div className="text-right">
-                                <p className={`text-xl font-extrabold ${att.percentage >= 70 ? 'text-emerald-600' : att.percentage >= 40 ? 'text-amber-600' : 'text-rose-600'}`}>
+                                <p className={`text-xl font-bold ${att.percentage >= 70 ? 'text-emerald-700' : att.percentage >= 40 ? 'text-amber-600' : 'text-red-600'}`}>
                                   {Math.round(att.percentage)}%
                                 </p>
-                                <p className="text-xs text-slate-400 font-mono">{att.score}/{att.total}</p>
+                                <p className="text-xs text-slate-500 font-mono">{att.score}/{att.total}</p>
                               </div>
                               <button
                                 onClick={() => router.push(`/teacher/classes/${classId}/quiz/${quizId}/student/${att.student_id}`)}
-                                className="text-xs px-3.5 py-2 rounded-xl bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 font-bold transition-all shrink-0"
+                                className="text-xs px-3.5 py-2 rounded-md bg-slate-100 text-slate-800 hover:bg-slate-200 border border-slate-200 font-semibold transition-colors shrink-0"
                               >
-                                Review Details →
+                                Review Details
                               </button>
                             </div>
                           </div>
 
-                          {/* Score bar */}
-                          <div className="w-full bg-slate-100 rounded-full h-2 mb-3 overflow-hidden border border-slate-200/60">
+                          <div className="w-full bg-slate-100 rounded-full h-1.5 mb-3 overflow-hidden">
                             <div
-                              className={`h-full rounded-full transition-all ${att.percentage >= 70 ? 'bg-emerald-500' : att.percentage >= 40 ? 'bg-amber-500' : 'bg-rose-500'}`}
+                              className={`h-full rounded-full ${att.percentage >= 70 ? 'bg-emerald-600' : att.percentage >= 40 ? 'bg-amber-500' : 'bg-red-500'}`}
                               style={{ width: `${att.percentage}%` }}
                             />
                           </div>
 
-                          {/* Strong & Weak areas inline */}
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
-                              <p className="text-xs text-emerald-800 font-bold mb-1">💪 Strong Areas</p>
+                              <p className="text-xs text-slate-700 font-semibold mb-1">Strong Areas</p>
                               {strong.length > 0 ? (
                                 <div className="flex flex-wrap gap-1.5">
                                   {strong.map((a, j) => (
-                                    <span key={j} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px]">
+                                    <span key={j} className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px]">
                                       {typeof a === 'string' ? a : a.name}
                                     </span>
                                   ))}
                                 </div>
                               ) : (
-                                <p className="text-xs text-slate-400 italic">None identified</p>
+                                <p className="text-xs text-slate-500">None identified</p>
                               )}
                             </div>
                             <div>
-                              <p className="text-xs text-rose-800 font-bold mb-1">📉 Weak Areas</p>
+                              <p className="text-xs text-slate-700 font-semibold mb-1">Weak Areas</p>
                               {weak.length > 0 ? (
                                 <div className="flex flex-wrap gap-1.5">
                                   {weak.map((a, j) => (
-                                    <span key={j} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-[11px]">
+                                    <span key={j} className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-red-50 border border-red-200 text-red-800 text-[11px]">
                                       {typeof a === 'string' ? a : a.name}
                                     </span>
                                   ))}
                                 </div>
                               ) : (
-                                <p className="text-xs text-slate-400 italic">None identified</p>
+                                <p className="text-xs text-slate-500">None identified</p>
                               )}
                             </div>
                           </div>
@@ -531,7 +520,7 @@ function QuizDetailContent() {
             )}
           </div>
         )}
-      </div>
+      </main>
     </div>
   )
 }
