@@ -74,8 +74,16 @@ export function AuthProvider({ children }) {
       async (event, session) => {
         const u = session?.user ?? null
         if (u) {
-          setLoading(true)
-          setUser(u)
+          if (event === 'TOKEN_REFRESHED') {
+            setUser(u)
+            return
+          }
+          setUser(prevUser => {
+            if (!prevUser || prevUser.id !== u.id) {
+              setLoading(true)
+            }
+            return u
+          })
           const p = await fetchProfile(u)
           setProfile(p)
           setLoading(false)

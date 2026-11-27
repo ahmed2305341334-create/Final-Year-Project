@@ -22,24 +22,18 @@ export function useQuizTimer(initialSeconds, onTimeUp, active = false) {
   useEffect(() => {
     if (!isActive) return;
 
-    if (timeLeft <= 0) {
-      onTimeUpRef.current?.();
-      setIsActive(false);
-      return;
-    }
-
     const interval = setInterval(() => {
-      setTimeLeft((prev) => {
-        if (prev <= 1) {
-          clearInterval(interval);
-          onTimeUpRef.current?.();
-          return 0;
-        }
-        return prev - 1;
-      });
+      setTimeLeft((prev) => (prev <= 1 ? 0 : prev - 1));
     }, 1000);
 
     return () => clearInterval(interval);
+  }, [isActive]);
+
+  useEffect(() => {
+    if (isActive && timeLeft <= 0) {
+      setIsActive(false);
+      onTimeUpRef.current?.();
+    }
   }, [isActive, timeLeft]);
 
   const resetTimer = (newSeconds) => {
